@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>动画交换台 · Motion Exchange</title>
+  <link rel="stylesheet" href="/web/styles.css" />
+  <script src="/vendor/lottie.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="7" fill="#1b2340" stroke="#4cc9f0" stroke-width="1.5"/>
+        <path d="M9 22 L16 9 L23 22 Z" fill="none" stroke="#ffd166" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="16" cy="19" r="2.4" fill="#ff6b9d"/>
+      </svg>
+      <div>
+        <h1>动画交换台 <span class="brand-sub">Motion Exchange Compiler</span></h1>
+        <p class="brand-desc">内部可编辑矢量动画 → 明确选定的目标格式与真实播放器 · 像素与属性双重验收</p>
+      </div>
+    </div>
+    <div class="runtime-badges" id="runtimeBadges">
+      <span class="badge" id="badgeLottie">lottie-web 探测中…</span>
+      <span class="badge" id="badgeSmil">SMIL 探测中…</span>
+      <span class="badge badge-muted" id="badgeServer">本地服务</span>
+    </div>
+  </header>
+
+  <div id="errorBanner" class="error-banner" hidden>
+    <div class="error-banner-body">
+      <strong>操作异常</strong>
+      <pre id="errorText"></pre>
+    </div>
+    <button id="btnDismissError" class="btn btn-ghost">关闭</button>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <h2><span class="step-no">1</span> 内部项目（motion-exchange v1）</h2>
+        <div id="projectList" class="project-list" role="list"></div>
+        <div class="btn-row">
+          <button id="btnOpenFile" class="btn btn-secondary">打开 .mx.json</button>
+          <input type="file" id="fileInput" accept=".json,application/json" hidden />
+        </div>
+        <details class="json-editor">
+          <summary>粘贴 / 编辑项目 JSON 并应用</summary>
+          <textarea id="jsonEditor" spellcheck="false" rows="10"></textarea>
+          <button id="btnApplyJson" class="btn btn-secondary">应用 JSON</button>
+        </details>
+        <div id="projectMeta" class="project-meta"></div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="step-no">2</span> 选择目标格式 / 真实播放器</h2>
+        <div id="targetCards" class="target-cards"></div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="step-no">3</span> 导出能力检查与预览</h2>
+        <button id="btnExport" class="btn btn-primary btn-block">能力检查 · 导出并在目标播放器预览</button>
+        <div class="btn-row">
+          <button id="btnDownloadAsset" class="btn btn-secondary" disabled>下载目标资产</button>
+          <button id="btnDownloadReport" class="btn btn-secondary" disabled>下载报告</button>
+        </div>
+        <div id="exportStatus" class="export-status" aria-live="polite">尚未导出。选择项目与目标后点击上方按钮。</div>
+      </section>
+
+      <section class="panel panel-diagnostics">
+        <h2>定位诊断 · 烘焙计划</h2>
+        <div id="diagnostics" class="diagnostics">
+          <p class="muted">导出后在此显示带节点 / 属性 / 时间定位的诊断；无法表达的效果绝不静默删除。</p>
+        </div>
+      </section>
+    </aside>
+
+    <main class="workbench">
+      <section class="transport panel">
+        <button id="btnPlay" class="btn btn-play" aria-label="播放/暂停">播放</button>
+        <input type="range" id="timeSlider" min="0" max="3.2" step="0.001" value="0" aria-label="比较时刻（秒）" />
+        <span id="timeLabel" class="time-label">0.000s / 3.200s</span>
+        <div id="checkFrames" class="check-chips" aria-label="任意检查时刻"></div>
+      </section>
+
+      <section class="stages">
+        <figure class="stage-card panel">
+          <figcaption>
+            <span class="stage-title">原图形</span>
+            <span class="stage-tag tag-ref">内部 Canvas2D 参考渲染器（仅作差异基准）</span>
+          </figcaption>
+          <div class="stage stage-ref" id="refStage">
+            <canvas id="refCanvas" width="960" height="600"></canvas>
+          </div>
+        </figure>
+        <figure class="stage-card panel">
+          <figcaption>
+            <span class="stage-title">目标播放器实拍</span>
+            <span class="stage-tag tag-target" id="targetStageLabel">未加载</span>
+          </figcaption>
+          <div class="stage stage-target" id="targetStage"></div>
+        </figure>
+      </section>
+
+      <section class="result-grid">
+        <div class="panel metrics-panel">
+          <h3>目标 vs 原图形 · 像素差（实际运算）</h3>
+          <div id="metricsCards" class="metric-cards"></div>
+          <div class="heat-wrap">
+            <canvas id="heatCanvas" width="480" height="300"></canvas>
+            <div class="heat-side">
+              <div id="passBanner" class="pass-banner">等待比较…</div>
+              <div id="heatMeta" class="heat-meta"></div>
+              <div class="legend">
+                <span class="legend-swatch legend-ref"></span>原图
+                <span class="legend-swatch legend-diff"></span>差异强化
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel props-panel">
+          <h3>关键属性逐项映射 · 目标运行时读回</h3>
+          <div class="table-wrap">
+            <table id="propTable">
+              <thead>
+                <tr><th>属性 / 节点</th><th>内部模型期望值</th><th>目标读回</th><th>最大偏差</th><th>判定</th></tr>
+              </thead>
+              <tbody id="propTableBody">
+                <tr><td colspan="5" class="muted">导出并选择时刻后，这里显示矩阵 / 透明度逐项比对。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel log-panel">
+        <h3>运行日志</h3>
+        <pre id="log" class="log"></pre>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/web/app.js"></script>
+</body>
+</html>

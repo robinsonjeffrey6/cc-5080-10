@@ -1,0 +1,133 @@
+{
+  "generatedAt": "2026-12-02T00:54:49.498Z",
+  "generator": "motion-exchange cli build-assets",
+  "assets": [
+    {
+      "projectId": "nested-transforms",
+      "projectName": "嵌套变换 · 齿轮总成",
+      "target": "svg",
+      "filename": "nested-transforms.svg",
+      "bytes": 14156,
+      "diagnostics": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "bakes": [],
+      "report": "../reports/nested-transforms.svg.report.json"
+    },
+    {
+      "projectId": "nested-transforms",
+      "projectName": "嵌套变换 · 齿轮总成",
+      "target": "lottie",
+      "filename": "nested-transforms.lottie.json",
+      "bytes": 12210,
+      "diagnostics": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "bakes": [],
+      "report": "../reports/nested-transforms.lottie.report.json"
+    },
+    {
+      "projectId": "nonlinear-easing",
+      "projectName": "非线性时间曲线 · 四球竞速",
+      "target": "svg",
+      "filename": "nonlinear-easing.svg",
+      "bytes": 12903,
+      "diagnostics": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "bakes": [],
+      "report": "../reports/nonlinear-easing.svg.report.json"
+    },
+    {
+      "projectId": "nonlinear-easing",
+      "projectName": "非线性时间曲线 · 四球竞速",
+      "target": "lottie",
+      "filename": "nonlinear-easing.lottie.json",
+      "bytes": 12815,
+      "diagnostics": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "bakes": [],
+      "report": "../reports/nonlinear-easing.lottie.report.json"
+    },
+    {
+      "projectId": "path-morph",
+      "projectName": "路径动画 · 形变有机体",
+      "target": "svg",
+      "filename": "path-morph.svg",
+      "bytes": 79913,
+      "diagnostics": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "bakes": [],
+      "report": "../reports/path-morph.svg.report.json"
+    },
+    {
+      "projectId": "path-morph",
+      "projectName": "路径动画 · 形变有机体",
+      "target": "lottie",
+      "filename": "path-morph.lottie.json",
+      "bytes": 5308,
+      "diagnostics": {
+        "error": 0,
+        "warning": 0,
+        "info": 0
+      },
+      "bakes": [],
+      "report": "../reports/path-morph.lottie.report.json"
+    },
+    {
+      "projectId": "effect-bake",
+      "projectName": "能力差 · 双色调子树烘焙",
+      "target": "svg",
+      "filename": "effect-bake.svg",
+      "bytes": 9390,
+      "diagnostics": {
+        "error": 0,
+        "warning": 0,
+        "info": 1
+      },
+      "bakes": [],
+      "report": "../reports/effect-bake.svg.report.json"
+    },
+    {
+      "projectId": "effect-bake",
+      "projectName": "能力差 · 双色调子树烘焙",
+      "target": "lottie",
+      "filename": "effect-bake.lottie.json",
+      "bytes": 4127088,
+      "diagnostics": {
+        "error": 0,
+        "warning": 1,
+        "info": 0
+      },
+      "bakes": [
+        {
+          "rootId": "duotoneCard",
+          "reason": "effect:duotone",
+          "scope": "minimal subtree",
+          "fps": 60,
+          "frameCount": 180,
+          "crop": {
+            "x": 266,
+            "y": 95,
+            "w": 415,
+            "h": 403
+          },
+          "pngBytes": 3042057
+        }
+      ],
+      "report": "../reports/effect-bake.lottie.report.json"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motion Exchange · runtime acceptance harness</title>
+  <script src="/vendor/lottie.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; background: #05070f; color: #cdd8ff; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+    #stage-host { position: fixed; left: -10000px; top: 0; width: 960px; height: 600px; overflow: hidden; }
+    #log { position: fixed; right: 8px; bottom: 8px; width: 520px; max-height: 46vh; overflow: auto;
+           background: rgba(10,14,32,.92); border: 1px solid #2a3560; border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; }
+    #status { position: fixed; left: 8px; top: 8px; background: rgba(10,14,32,.92); border: 1px solid #2a3560;
+              border-radius: 8px; padding: 8px 12px; }
+    .ok { color: #3ddc97; } .bad { color: #ff5d7a; } .warn { color: #ffd166; }
+  </style>
+</head>
+<body>
+  <div id="status">MX runtime harness starting…</div>
+  <div id="stage-host"></div>
+  <pre id="log"></pre>
+  <script type="module" src="/test/harness.js"></script>
+</body>
+</html>

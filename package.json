@@ -1,0 +1,31 @@
+{
+  "name": "motion-exchange",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Editable vector animation compiler: internal motion project -> Lottie / animated SVG with real-runtime acceptance",
+  "type": "module",
+  "scripts": {
+    "start": "node src/cli.js serve",
+    "serve": "node src/cli.js serve",
+    "export": "node src/cli.js export",
+    "doctor": "node src/cli.js doctor",
+    "setup:runtime": "bash scripts/setup-runtime.sh",
+    "build:assets": "node src/cli.js build-assets",
+    "test": "node --test test/unit.test.js test/compiler.test.js test/diff.test.js",
+    "test:runtime": "node test/runtime.acceptance.js",
+    "test:gui": "node test/gui.smoke.js",
+    "test:mutations": "node scripts/mutation-check.mjs",
+    "test:all": "npm test && npm run test:runtime && npm run test:gui"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.65",
+    "lottie-web": "5.12.2",
+    "pngjs": "7.0.0"
+  },
+  "devDependencies": {
+    "puppeteer": "23.10.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

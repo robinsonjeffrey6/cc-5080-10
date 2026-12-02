@@ -1,0 +1,2767 @@
+{
+  "generatedAt": "2026-12-02T00:56:13.456Z",
+  "targets": {
+    "lottie": {
+      "target": "lottie",
+      "player": "lottie-web",
+      "version": "5.12.2",
+      "bundle": "node_modules/lottie-web/build/player/lottie.min.js (UMD, window.lottie)",
+      "renderer": "svg",
+      "browser": "Chromium 156.0.8078.114 (Debian bookworm arm64, rootless provisioned)",
+      "testEntry": "test/runtime.acceptance.js + test/harness.html",
+      "probe": null,
+      "checks": []
+    },
+    "svg": {
+      "target": "svg",
+      "player": "Browser native SMIL + SVG2 (no animation library)",
+      "version": "Chromium 156.0.8078.114",
+      "engine": "Blink SMIL (animate / animateTransform / animate d) + feColorMatrix",
+      "browser": "Chromium 156.0.8078.114 (Debian bookworm arm64)",
+      "testEntry": "test/runtime.acceptance.js + test/harness.html",
+      "probe": null,
+      "checks": []
+    }
+  },
+  "thresholds": "src/core/thresholds.js (DEFAULT_PIXEL_THRESHOLDS + per-case overrides)",
+  "cases": [
+    {
+      "key": "nested-transforms:lottie",
+      "projectId": "nested-transforms",
+      "target": "lottie",
+      "runtime": {
+        "player": "lottie-web",
+        "version": "5.12.2",
+        "renderer": "svg"
+      },
+      "pass": true,
+      "error": null,
+      "checkFrames": [
+        0,
+        13,
+        37,
+        61,
+        89,
+        127,
+        151,
+        188
+      ],
+      "moments": [
+        {
+          "t": 0,
+          "frame": 0,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.5092261284722223,
+            "rmse": 7.987714823880412,
+            "maxChannel": 229,
+            "perChannelMax": [
+              229,
+              158,
+              111,
+              0
+            ],
+            "diffPixels": 8989,
+            "diffRatio": 0.015605902777777778,
+            "meanPixelChannelDiff": 43.50713835428487,
+            "bbox": {
+              "x": 23,
+              "y": 0,
+              "width": 937,
+              "height": 600
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.216667,
+          "frame": 13,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.6096588541666667,
+            "rmse": 8.688947371437527,
+            "maxChannel": 229,
+            "perChannelMax": [
+              229,
+              158,
+              111,
+              0
+            ],
+            "diffPixels": 10712,
+            "diffRatio": 0.018597222222222223,
+            "meanPixelChannelDiff": 43.7096713965646,
+            "bbox": {
+              "x": 23,
+              "y": 0,
+              "width": 937,
+              "height": 600
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.616667,
+          "frame": 37,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.6247356770833333,
+            "rmse": 8.77890995412522,
+            "maxChannel": 229,
+            "perChannelMax": [
+              229,
+              158,
+              111,
+              0
+            ],
+            "diffPixels": 10925,
+            "diffRatio": 0.018967013888888887,
+            "meanPixelChannelDiff": 43.917345537757434,
+            "bbox": {
+              "x": 23,
+              "y": 0,
+              "width": 937,
+              "height": 600
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.016667,
+          "frame": 61,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.60822265625,
+            "rmse": 8.680268748039685,
+            "maxChannel": 229,
+            "perChannelMax": [
+              229,
+              158,
+              111,
+              0
+            ],
+            "diffPixels": 10706,
+            "diffRatio": 0.018586805555555554,
+            "meanPixelChannelDiff": 43.6311414160284,
+            "bbox": {
+              "x": 23,
+              "y": 0,
+              "width": 937,
+              "height": 600
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.483333,
+          "frame": 89,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.5373207465277777,
+            "rmse": 8.144817791555493,
+            "maxChannel": 229,
+            "perChannelMax": [
+              229,
+              158,
+              111,
+              0
+            ],
+            "diffPixels": 9751,
+            "diffRatio": 0.016928819444444444,
+            "meanPixelChannelDiff": 42.320001367381124,
+            "bbox": {
+              "x": 23,
+              "y": 0,
+              "width": 937,
+              "height": 600
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.116667,
+          "frame": 127,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.5334470486111111,
+            "rmse": 8.102403889261645,
+            "maxChannel": 229,
+            "perChannelMax": [
+              229,
+              158,
+              111,
+              0
+            ],
+            "diffPixels": 9732,
+            "diffRatio": 0.016895833333333332,
+            "meanPixelChannelDiff": 42.0969310864502,
+            "bbox": {
+              "x": 23,
+              "y": 0,
+              "width": 937,
+              "height": 600
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.516667,
+          "frame": 151,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.5324913194444445,
+            "rmse": 8.099341376258113,
+            "maxChannel": 229,
+            "perChannelMax": [
+              229,
+              158,
+              111,
+              0
+            ],
+            "diffPixels": 9731,
+            "diffRatio": 0.016894097222222224,
+            "meanPixelChannelDiff": 42.0258281094783,
+            "bbox": {
+              "x": 23,
+              "y": 0,
+              "width": 937,
+              "height": 600
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 3.133333,
+          "frame": 188,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.5230295138888889,
+            "rmse": 8.002197452106515,
+            "maxChannel": 229,
+            "perChannelMax": [
+              229,
+              158,
+              111,
+              0
+            ],
+            "diffPixels": 11258,
+            "diffRatio": 0.01954513888888889,
+            "meanPixelChannelDiff": 35.68010895955469,
+            "bbox": {
+              "x": 23,
+              "y": 0,
+              "width": 937,
+              "height": 600
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        }
+      ],
+      "bakes": [],
+      "diagnostics": []
+    },
+    {
+      "key": "nested-transforms:svg",
+      "projectId": "nested-transforms",
+      "target": "svg",
+      "runtime": {
+        "player": "browser-native-smil",
+        "version": null
+      },
+      "pass": true,
+      "error": null,
+      "checkFrames": [
+        0,
+        13,
+        37,
+        61,
+        89,
+        127,
+        151,
+        188
+      ],
+      "moments": [
+        {
+          "t": 0,
+          "frame": 0,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.000013454861111111111,
+            "rmse": 0.004704829079431756,
+            "maxChannel": 4,
+            "perChannelMax": [
+              4,
+              3,
+              1,
+              0
+            ],
+            "diffPixels": 14,
+            "diffRatio": 0.000024305555555555554,
+            "meanPixelChannelDiff": 0.7380952380952381,
+            "bbox": {
+              "x": 429,
+              "y": 295,
+              "width": 102,
+              "height": 10
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.216667,
+          "frame": 13,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.0038459201388888887,
+            "rmse": 0.23338448100124873,
+            "maxChannel": 69,
+            "perChannelMax": [
+              69,
+              61,
+              38,
+              0
+            ],
+            "diffPixels": 1715,
+            "diffRatio": 0.0029774305555555556,
+            "meanPixelChannelDiff": 1.7222546161321672,
+            "bbox": {
+              "x": 319,
+              "y": 142,
+              "width": 334,
+              "height": 361
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.616667,
+          "frame": 37,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.00016362847222222224,
+            "rmse": 0.0233203088649262,
+            "maxChannel": 9,
+            "perChannelMax": [
+              9,
+              9,
+              9,
+              0
+            ],
+            "diffPixels": 92,
+            "diffRatio": 0.00015972222222222223,
+            "meanPixelChannelDiff": 1.3659420289855073,
+            "bbox": {
+              "x": 278,
+              "y": 156,
+              "width": 288,
+              "height": 318
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.016667,
+          "frame": 61,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.0032469618055555555,
+            "rmse": 0.25598987474551066,
+            "maxChannel": 63,
+            "perChannelMax": [
+              63,
+              54,
+              33,
+              0
+            ],
+            "diffPixels": 1161,
+            "diffRatio": 0.002015625,
+            "meanPixelChannelDiff": 2.1478610393339075,
+            "bbox": {
+              "x": 299,
+              "y": 107,
+              "width": 344,
+              "height": 352
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.483333,
+          "frame": 89,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.00107421875,
+            "rmse": 0.07171328425674624,
+            "maxChannel": 30,
+            "perChannelMax": [
+              30,
+              9,
+              6,
+              0
+            ],
+            "diffPixels": 645,
+            "diffRatio": 0.0011197916666666667,
+            "meanPixelChannelDiff": 1.2790697674418605,
+            "bbox": {
+              "x": 328,
+              "y": 148,
+              "width": 372,
+              "height": 303
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.116667,
+          "frame": 127,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.00007725694444444444,
+            "rmse": 0.011858541225631422,
+            "maxChannel": 5,
+            "perChannelMax": [
+              5,
+              4,
+              1,
+              0
+            ],
+            "diffPixels": 66,
+            "diffRatio": 0.00011458333333333333,
+            "meanPixelChannelDiff": 0.898989898989899,
+            "bbox": {
+              "x": 331,
+              "y": 149,
+              "width": 300,
+              "height": 317
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.516667,
+          "frame": 151,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.00044748263888888886,
+            "rmse": 0.047255400925890645,
+            "maxChannel": 34,
+            "perChannelMax": [
+              34,
+              9,
+              5,
+              0
+            ],
+            "diffPixels": 243,
+            "diffRatio": 0.000421875,
+            "meanPixelChannelDiff": 1.4142661179698217,
+            "bbox": {
+              "x": 291,
+              "y": 148,
+              "width": 335,
+              "height": 299
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 3.133333,
+          "frame": 188,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.009477430555555555,
+            "rmse": 0.4579960880473398,
+            "maxChannel": 45,
+            "perChannelMax": [
+              13,
+              40,
+              45,
+              0
+            ],
+            "diffPixels": 2067,
+            "diffRatio": 0.0035885416666666665,
+            "meanPixelChannelDiff": 3.5213675213675213,
+            "bbox": {
+              "x": 429,
+              "y": 223,
+              "width": 284,
+              "height": 77
+            }
+          },
+          "property": {
+            "total": 105,
+            "passed": 105,
+            "failed": 0
+          },
+          "propertyFailures": []
+        }
+      ],
+      "bakes": [],
+      "diagnostics": []
+    },
+    {
+      "key": "nonlinear-easing:lottie",
+      "projectId": "nonlinear-easing",
+      "target": "lottie",
+      "runtime": {
+        "player": "lottie-web",
+        "version": "5.12.2",
+        "renderer": "svg"
+      },
+      "pass": true,
+      "error": null,
+      "checkFrames": [
+        0,
+        9,
+        27,
+        45,
+        63,
+        88,
+        112,
+        140,
+        170,
+        179
+      ],
+      "moments": [
+        {
+          "t": 0,
+          "frame": 0,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.13705425347222222,
+            "rmse": 3.654313174086966,
+            "maxChannel": 164,
+            "perChannelMax": [
+              164,
+              148,
+              153,
+              0
+            ],
+            "diffPixels": 8638,
+            "diffRatio": 0.014996527777777777,
+            "meanPixelChannelDiff": 12.18542100794937,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.15,
+          "frame": 9,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.1401037326388889,
+            "rmse": 3.7020278203491244,
+            "maxChannel": 164,
+            "perChannelMax": [
+              164,
+              148,
+              153,
+              0
+            ],
+            "diffPixels": 8604,
+            "diffRatio": 0.0149375,
+            "meanPixelChannelDiff": 12.505772508910583,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.45,
+          "frame": 27,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.1471089409722222,
+            "rmse": 3.6951427976654556,
+            "maxChannel": 164,
+            "perChannelMax": [
+              164,
+              148,
+              153,
+              0
+            ],
+            "diffPixels": 8791,
+            "diffRatio": 0.015262152777777777,
+            "meanPixelChannelDiff": 12.851742312213249,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.75,
+          "frame": 45,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.13691059027777777,
+            "rmse": 3.6501969124966394,
+            "maxChannel": 164,
+            "perChannelMax": [
+              164,
+              148,
+              153,
+              0
+            ],
+            "diffPixels": 8653,
+            "diffRatio": 0.015022569444444444,
+            "meanPixelChannelDiff": 12.15154666974845,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.05,
+          "frame": 63,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.14656336805555556,
+            "rmse": 3.6903968141425296,
+            "maxChannel": 164,
+            "perChannelMax": [
+              164,
+              148,
+              153,
+              0
+            ],
+            "diffPixels": 8747,
+            "diffRatio": 0.01518576388888889,
+            "meanPixelChannelDiff": 12.868488243588278,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.466667,
+          "frame": 88,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.13917013888888888,
+            "rmse": 3.6797302795932687,
+            "maxChannel": 164,
+            "perChannelMax": [
+              164,
+              148,
+              153,
+              0
+            ],
+            "diffPixels": 8590,
+            "diffRatio": 0.014913194444444444,
+            "meanPixelChannelDiff": 12.442685292976329,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.866667,
+          "frame": 112,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.13723828125,
+            "rmse": 3.653415389798519,
+            "maxChannel": 164,
+            "perChannelMax": [
+              164,
+              148,
+              153,
+              0
+            ],
+            "diffPixels": 8511,
+            "diffRatio": 0.014776041666666666,
+            "meanPixelChannelDiff": 12.38385618611209,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.333333,
+          "frame": 140,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.141375,
+            "rmse": 3.7325743276070353,
+            "maxChannel": 164,
+            "perChannelMax": [
+              164,
+              148,
+              153,
+              0
+            ],
+            "diffPixels": 8590,
+            "diffRatio": 0.014913194444444444,
+            "meanPixelChannelDiff": 12.639813736903376,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.833333,
+          "frame": 170,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.1323359375,
+            "rmse": 3.561462568243558,
+            "maxChannel": 164,
+            "perChannelMax": [
+              164,
+              148,
+              153,
+              0
+            ],
+            "diffPixels": 8607,
+            "diffRatio": 0.014942708333333334,
+            "meanPixelChannelDiff": 11.808295573370513,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.983333,
+          "frame": 179,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.14020833333333332,
+            "rmse": 3.704714877880468,
+            "maxChannel": 164,
+            "perChannelMax": [
+              164,
+              148,
+              153,
+              0
+            ],
+            "diffPixels": 8478,
+            "diffRatio": 0.01471875,
+            "meanPixelChannelDiff": 12.701108752064165,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        }
+      ],
+      "bakes": [],
+      "diagnostics": []
+    },
+    {
+      "key": "nonlinear-easing:svg",
+      "projectId": "nonlinear-easing",
+      "target": "svg",
+      "runtime": {
+        "player": "browser-native-smil",
+        "version": null
+      },
+      "pass": true,
+      "error": null,
+      "checkFrames": [
+        0,
+        9,
+        27,
+        45,
+        63,
+        88,
+        112,
+        140,
+        170,
+        179
+      ],
+      "moments": [
+        {
+          "t": 0,
+          "frame": 0,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.00004557291666666667,
+            "rmse": 0.007482618748361655,
+            "maxChannel": 2,
+            "perChannelMax": [
+              2,
+              2,
+              2,
+              0
+            ],
+            "diffPixels": 43,
+            "diffRatio": 0.00007465277777777777,
+            "meanPixelChannelDiff": 0.813953488372093,
+            "bbox": {
+              "x": 84,
+              "y": 108,
+              "width": 72,
+              "height": 364
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.15,
+          "frame": 9,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.0003771701388888889,
+            "rmse": 0.04966467417703564,
+            "maxChannel": 34,
+            "perChannelMax": [
+              34,
+              20,
+              34,
+              0
+            ],
+            "diffPixels": 150,
+            "diffRatio": 0.00026041666666666666,
+            "meanPixelChannelDiff": 1.931111111111111,
+            "bbox": {
+              "x": 91,
+              "y": 128,
+              "width": 211,
+              "height": 364
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.45,
+          "frame": 27,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.0005034722222222222,
+            "rmse": 0.06255553088612105,
+            "maxChannel": 29,
+            "perChannelMax": [
+              29,
+              26,
+              29,
+              0
+            ],
+            "diffPixels": 148,
+            "diffRatio": 0.00025694444444444446,
+            "meanPixelChannelDiff": 2.6126126126126126,
+            "bbox": {
+              "x": 122,
+              "y": 109,
+              "width": 412,
+              "height": 395
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.75,
+          "frame": 45,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.00005598958333333333,
+            "rmse": 0.009704845582376763,
+            "maxChannel": 4,
+            "perChannelMax": [
+              4,
+              4,
+              3,
+              0
+            ],
+            "diffPixels": 41,
+            "diffRatio": 0.00007118055555555556,
+            "meanPixelChannelDiff": 1.048780487804878,
+            "bbox": {
+              "x": 149,
+              "y": 108,
+              "width": 578,
+              "height": 364
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.05,
+          "frame": 63,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.00017925347222222222,
+            "rmse": 0.04910218228913615,
+            "maxChannel": 35,
+            "perChannelMax": [
+              35,
+              35,
+              31,
+              0
+            ],
+            "diffPixels": 43,
+            "diffRatio": 0.00007465277777777777,
+            "meanPixelChannelDiff": 3.201550387596899,
+            "bbox": {
+              "x": 253,
+              "y": 76,
+              "width": 570,
+              "height": 364
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.466667,
+          "frame": 88,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.00041362847222222224,
+            "rmse": 0.04345635581950138,
+            "maxChannel": 25,
+            "perChannelMax": [
+              25,
+              13,
+              12,
+              0
+            ],
+            "diffPixels": 182,
+            "diffRatio": 0.0003159722222222222,
+            "meanPixelChannelDiff": 1.7454212454212454,
+            "bbox": {
+              "x": 417,
+              "y": 81,
+              "width": 497,
+              "height": 424
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.866667,
+          "frame": 112,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.00038194444444444446,
+            "rmse": 0.04505975970247117,
+            "maxChannel": 34,
+            "perChannelMax": [
+              17,
+              34,
+              20,
+              0
+            ],
+            "diffPixels": 126,
+            "diffRatio": 0.00021875,
+            "meanPixelChannelDiff": 2.328042328042328,
+            "bbox": {
+              "x": 520,
+              "y": 88,
+              "width": 380,
+              "height": 415
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.333333,
+          "frame": 140,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.0001232638888888889,
+            "rmse": 0.01717960677340692,
+            "maxChannel": 6,
+            "perChannelMax": [
+              6,
+              6,
+              4,
+              0
+            ],
+            "diffPixels": 79,
+            "diffRatio": 0.0001371527777777778,
+            "meanPixelChannelDiff": 1.1983122362869199,
+            "bbox": {
+              "x": 629,
+              "y": 96,
+              "width": 260,
+              "height": 389
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.833333,
+          "frame": 170,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.0006822916666666667,
+            "rmse": 0.07715087131357912,
+            "maxChannel": 40,
+            "perChannelMax": [
+              39,
+              40,
+              37,
+              0
+            ],
+            "diffPixels": 263,
+            "diffRatio": 0.0004565972222222222,
+            "meanPixelChannelDiff": 1.9923954372623573,
+            "bbox": {
+              "x": 750,
+              "y": 86,
+              "width": 102,
+              "height": 416
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.983333,
+          "frame": 179,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.00006640625,
+            "rmse": 0.011543245980995891,
+            "maxChannel": 6,
+            "perChannelMax": [
+              6,
+              6,
+              5,
+              0
+            ],
+            "diffPixels": 52,
+            "diffRatio": 0.00009027777777777777,
+            "meanPixelChannelDiff": 0.9807692307692307,
+            "bbox": {
+              "x": 780,
+              "y": 106,
+              "width": 76,
+              "height": 364
+            }
+          },
+          "property": {
+            "total": 140,
+            "passed": 140,
+            "failed": 0
+          },
+          "propertyFailures": []
+        }
+      ],
+      "bakes": [],
+      "diagnostics": []
+    },
+    {
+      "key": "path-morph:lottie",
+      "projectId": "path-morph",
+      "target": "lottie",
+      "runtime": {
+        "player": "lottie-web",
+        "version": "5.12.2",
+        "renderer": "svg"
+      },
+      "pass": true,
+      "error": null,
+      "checkFrames": [
+        0,
+        11,
+        33,
+        58,
+        75,
+        102,
+        128,
+        150,
+        176,
+        191
+      ],
+      "moments": [
+        {
+          "t": 0,
+          "frame": 0,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.3012621527777778,
+            "rmse": 4.714839163039747,
+            "maxChannel": 126,
+            "perChannelMax": [
+              126,
+              93,
+              14,
+              0
+            ],
+            "diffPixels": 77639,
+            "diffRatio": 0.13478993055555555,
+            "meanPixelChannelDiff": 2.980065860370862,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.183333,
+          "frame": 11,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.29978515625,
+            "rmse": 4.695880148021597,
+            "maxChannel": 126,
+            "perChannelMax": [
+              126,
+              93,
+              14,
+              0
+            ],
+            "diffPixels": 77113,
+            "diffRatio": 0.13387673611111112,
+            "meanPixelChannelDiff": 2.9856833478142466,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.55,
+          "frame": 33,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.2992122395833333,
+            "rmse": 4.765761906048065,
+            "maxChannel": 126,
+            "perChannelMax": [
+              126,
+              93,
+              46,
+              0
+            ],
+            "diffPixels": 67498,
+            "diffRatio": 0.11718402777777778,
+            "meanPixelChannelDiff": 3.4044712435924027,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.966667,
+          "frame": 58,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.3361875,
+            "rmse": 5.188355016551757,
+            "maxChannel": 126,
+            "perChannelMax": [
+              126,
+              93,
+              35,
+              0
+            ],
+            "diffPixels": 58857,
+            "diffRatio": 0.10218229166666666,
+            "meanPixelChannelDiff": 4.386767929048371,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.25,
+          "frame": 75,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.2870212673611111,
+            "rmse": 4.674470177567958,
+            "maxChannel": 126,
+            "perChannelMax": [
+              126,
+              93,
+              27,
+              0
+            ],
+            "diffPixels": 63814,
+            "diffRatio": 0.11078819444444445,
+            "meanPixelChannelDiff": 3.454294251000303,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.7,
+          "frame": 102,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.30403428819444445,
+            "rmse": 4.8198615683642245,
+            "maxChannel": 126,
+            "perChannelMax": [
+              126,
+              93,
+              35,
+              0
+            ],
+            "diffPixels": 66579,
+            "diffRatio": 0.11558854166666667,
+            "meanPixelChannelDiff": 3.507086819167205,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.133333,
+          "frame": 128,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.3003263888888889,
+            "rmse": 4.778307191679451,
+            "maxChannel": 126,
+            "perChannelMax": [
+              126,
+              93,
+              52,
+              0
+            ],
+            "diffPixels": 66251,
+            "diffRatio": 0.11501909722222223,
+            "meanPixelChannelDiff": 3.4814669464108716,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.5,
+          "frame": 150,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.2931111111111111,
+            "rmse": 4.68006855362896,
+            "maxChannel": 126,
+            "perChannelMax": [
+              126,
+              93,
+              33,
+              0
+            ],
+            "diffPixels": 69379,
+            "diffRatio": 0.12044965277777778,
+            "meanPixelChannelDiff": 3.2446321413299892,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.933333,
+          "frame": 176,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.29454383680555557,
+            "rmse": 4.6437827593431,
+            "maxChannel": 126,
+            "perChannelMax": [
+              126,
+              93,
+              24,
+              0
+            ],
+            "diffPixels": 76373,
+            "diffRatio": 0.1325920138888889,
+            "meanPixelChannelDiff": 2.9619062583199125,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 3.183333,
+          "frame": 191,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.3009006076388889,
+            "rmse": 4.709191984757635,
+            "maxChannel": 126,
+            "perChannelMax": [
+              126,
+              93,
+              14,
+              0
+            ],
+            "diffPixels": 77642,
+            "diffRatio": 0.1347951388888889,
+            "meanPixelChannelDiff": 2.9763744708619906,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        }
+      ],
+      "bakes": [],
+      "diagnostics": []
+    },
+    {
+      "key": "path-morph:svg",
+      "projectId": "path-morph",
+      "target": "svg",
+      "runtime": {
+        "player": "browser-native-smil",
+        "version": null
+      },
+      "pass": true,
+      "error": null,
+      "checkFrames": [
+        0,
+        11,
+        33,
+        58,
+        75,
+        102,
+        128,
+        150,
+        176,
+        191
+      ],
+      "moments": [
+        {
+          "t": 0,
+          "frame": 0,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.08635894097222223,
+            "rmse": 0.5480026073285499,
+            "maxChannel": 14,
+            "perChannelMax": [
+              6,
+              8,
+              14,
+              0
+            ],
+            "diffPixels": 72567,
+            "diffRatio": 0.125984375,
+            "meanPixelChannelDiff": 0.9139645660791637,
+            "bbox": {
+              "x": 327,
+              "y": 133,
+              "width": 306,
+              "height": 306
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.183333,
+          "frame": 11,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.08577039930555555,
+            "rmse": 0.5460690489764092,
+            "maxChannel": 14,
+            "perChannelMax": [
+              6,
+              8,
+              14,
+              0
+            ],
+            "diffPixels": 72029,
+            "diffRatio": 0.12505034722222222,
+            "meanPixelChannelDiff": 0.914515912572251,
+            "bbox": {
+              "x": 326,
+              "y": 132,
+              "width": 319,
+              "height": 378
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.55,
+          "frame": 33,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.07944574652777778,
+            "rmse": 0.5710655701551851,
+            "maxChannel": 46,
+            "perChannelMax": [
+              30,
+              41,
+              46,
+              0
+            ],
+            "diffPixels": 62528,
+            "diffRatio": 0.10855555555555556,
+            "meanPixelChannelDiff": 0.9757921784373934,
+            "bbox": {
+              "x": 313,
+              "y": 119,
+              "width": 334,
+              "height": 399
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.966667,
+          "frame": 58,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.07583420138888888,
+            "rmse": 0.5887213958609322,
+            "maxChannel": 31,
+            "perChannelMax": [
+              30,
+              30,
+              31,
+              0
+            ],
+            "diffPixels": 53950,
+            "diffRatio": 0.09366319444444444,
+            "meanPixelChannelDiff": 1.0795304294099475,
+            "bbox": {
+              "x": 301,
+              "y": 107,
+              "width": 358,
+              "height": 409
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.25,
+          "frame": 75,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.07495659722222223,
+            "rmse": 0.545803116211942,
+            "maxChannel": 27,
+            "perChannelMax": [
+              26,
+              26,
+              27,
+              0
+            ],
+            "diffPixels": 58855,
+            "diffRatio": 0.10217881944444444,
+            "meanPixelChannelDiff": 0.9781100444595475,
+            "bbox": {
+              "x": 324,
+              "y": 122,
+              "width": 342,
+              "height": 393
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.7,
+          "frame": 102,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.07897222222222222,
+            "rmse": 0.5702072296299147,
+            "maxChannel": 35,
+            "perChannelMax": [
+              33,
+              33,
+              35,
+              0
+            ],
+            "diffPixels": 61517,
+            "diffRatio": 0.10680034722222222,
+            "meanPixelChannelDiff": 0.9859171719470499,
+            "bbox": {
+              "x": 335,
+              "y": 134,
+              "width": 338,
+              "height": 290
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.133333,
+          "frame": 128,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.07947743055555556,
+            "rmse": 0.5825783805158277,
+            "maxChannel": 52,
+            "perChannelMax": [
+              50,
+              50,
+              52,
+              0
+            ],
+            "diffPixels": 61324,
+            "diffRatio": 0.10646527777777778,
+            "meanPixelChannelDiff": 0.9953471180397017,
+            "bbox": {
+              "x": 335,
+              "y": 133,
+              "width": 505,
+              "height": 382
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.5,
+          "frame": 150,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.08100390625,
+            "rmse": 0.567445466665202,
+            "maxChannel": 29,
+            "perChannelMax": [
+              29,
+              27,
+              29,
+              0
+            ],
+            "diffPixels": 64406,
+            "diffRatio": 0.11181597222222223,
+            "meanPixelChannelDiff": 0.9659193242865571,
+            "bbox": {
+              "x": 336,
+              "y": 133,
+              "width": 327,
+              "height": 283
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.933333,
+          "frame": 176,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.085671875,
+            "rmse": 0.5542739557795906,
+            "maxChannel": 24,
+            "perChannelMax": [
+              22,
+              24,
+              24,
+              0
+            ],
+            "diffPixels": 71348,
+            "diffRatio": 0.12386805555555555,
+            "meanPixelChannelDiff": 0.9221842238044514,
+            "bbox": {
+              "x": 329,
+              "y": 133,
+              "width": 480,
+              "height": 390
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 3.183333,
+          "frame": 191,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.08645833333333333,
+            "rmse": 0.5480069634087185,
+            "maxChannel": 14,
+            "perChannelMax": [
+              7,
+              8,
+              14,
+              0
+            ],
+            "diffPixels": 72613,
+            "diffRatio": 0.12606423611111112,
+            "meanPixelChannelDiff": 0.9144368088358834,
+            "bbox": {
+              "x": 180,
+              "y": 133,
+              "width": 639,
+              "height": 398
+            }
+          },
+          "property": {
+            "total": 28,
+            "passed": 28,
+            "failed": 0
+          },
+          "propertyFailures": []
+        }
+      ],
+      "bakes": [],
+      "diagnostics": []
+    },
+    {
+      "key": "effect-bake:lottie",
+      "projectId": "effect-bake",
+      "target": "lottie",
+      "runtime": {
+        "player": "lottie-web",
+        "version": "5.12.2",
+        "renderer": "svg"
+      },
+      "pass": true,
+      "error": null,
+      "checkFrames": [
+        0,
+        11,
+        37,
+        68,
+        103,
+        141,
+        178
+      ],
+      "moments": [
+        {
+          "t": 0,
+          "frame": 0,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.003911024305555556,
+            "rmse": 0.10584686593271328,
+            "maxChannel": 25,
+            "perChannelMax": [
+              25,
+              20,
+              21,
+              0
+            ],
+            "diffPixels": 6352,
+            "diffRatio": 0.011027777777777777,
+            "meanPixelChannelDiff": 0.4728694374475231,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.183333,
+          "frame": 11,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.004226128472222222,
+            "rmse": 0.11820599075343009,
+            "maxChannel": 23,
+            "perChannelMax": [
+              23,
+              20,
+              18,
+              0
+            ],
+            "diffPixels": 6327,
+            "diffRatio": 0.010984375,
+            "meanPixelChannelDiff": 0.5129866708814077,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.616667,
+          "frame": 37,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.0032513020833333335,
+            "rmse": 0.07429938967148758,
+            "maxChannel": 26,
+            "perChannelMax": [
+              17,
+              13,
+              26,
+              0
+            ],
+            "diffPixels": 6182,
+            "diffRatio": 0.010732638888888889,
+            "meanPixelChannelDiff": 0.40391459074733094,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.133333,
+          "frame": 68,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.003364583333333333,
+            "rmse": 0.10230418287310315,
+            "maxChannel": 33,
+            "perChannelMax": [
+              21,
+              18,
+              33,
+              0
+            ],
+            "diffPixels": 6041,
+            "diffRatio": 0.010487847222222223,
+            "meanPixelChannelDiff": 0.42774375103459694,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.716667,
+          "frame": 103,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.004055989583333333,
+            "rmse": 0.12201469913725786,
+            "maxChannel": 37,
+            "perChannelMax": [
+              35,
+              29,
+              37,
+              0
+            ],
+            "diffPixels": 6403,
+            "diffRatio": 0.011116319444444444,
+            "meanPixelChannelDiff": 0.48649070748086837,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.35,
+          "frame": 141,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.0034136284722222224,
+            "rmse": 0.07988435652032672,
+            "maxChannel": 28,
+            "perChannelMax": [
+              14,
+              9,
+              28,
+              0
+            ],
+            "diffPixels": 6261,
+            "diffRatio": 0.010869791666666666,
+            "meanPixelChannelDiff": 0.4187297023904595,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.966667,
+          "frame": 178,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.004143663194444445,
+            "rmse": 0.13160171129839712,
+            "maxChannel": 52,
+            "perChannelMax": [
+              52,
+              43,
+              19,
+              0
+            ],
+            "diffPixels": 6249,
+            "diffRatio": 0.010848958333333334,
+            "meanPixelChannelDiff": 0.5092548141035899,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 27,
+            "passed": 27,
+            "failed": 0
+          },
+          "propertyFailures": []
+        }
+      ],
+      "bakes": [
+        {
+          "rootId": "duotoneCard",
+          "reason": "effect:duotone",
+          "fps": 60,
+          "frameCount": 180,
+          "crop": {
+            "x": 266,
+            "y": 95,
+            "w": 415,
+            "h": 403
+          },
+          "pngBytes": 4104588
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "CAP_BAKE_PLANNED",
+          "severity": "warning",
+          "message": "duotone on node \"duotoneCard\" has no native Lottie mapping in the subset; the minimal subtree is rasterized to a 60fps PNG sequence and embedded (vector editability is retained for all other nodes)",
+          "loc": {
+            "nodeId": "duotoneCard",
+            "path": "duotoneCard"
+          }
+        }
+      ]
+    },
+    {
+      "key": "effect-bake:svg",
+      "projectId": "effect-bake",
+      "target": "svg",
+      "runtime": {
+        "player": "browser-native-smil",
+        "version": null
+      },
+      "pass": true,
+      "error": null,
+      "checkFrames": [
+        0,
+        11,
+        37,
+        68,
+        103,
+        141,
+        178
+      ],
+      "moments": [
+        {
+          "t": 0,
+          "frame": 0,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.09953255208333334,
+            "rmse": 0.8773195940698514,
+            "maxChannel": 65,
+            "perChannelMax": [
+              65,
+              53,
+              18,
+              0
+            ],
+            "diffPixels": 67702,
+            "diffRatio": 0.11753819444444444,
+            "meanPixelChannelDiff": 1.1290803816726243,
+            "bbox": {
+              "x": 283,
+              "y": 144,
+              "width": 386,
+              "height": 354
+            }
+          },
+          "property": {
+            "total": 63,
+            "passed": 63,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.183333,
+          "frame": 11,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.11060286458333334,
+            "rmse": 0.9747094919769685,
+            "maxChannel": 66,
+            "perChannelMax": [
+              66,
+              54,
+              19,
+              0
+            ],
+            "diffPixels": 70056,
+            "diffRatio": 0.121625,
+            "meanPixelChannelDiff": 1.212501427429485,
+            "bbox": {
+              "x": 283,
+              "y": 135,
+              "width": 386,
+              "height": 363
+            }
+          },
+          "property": {
+            "total": 63,
+            "passed": 63,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.616667,
+          "frame": 37,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.11453776041666666,
+            "rmse": 1.0008648603832586,
+            "maxChannel": 67,
+            "perChannelMax": [
+              67,
+              55,
+              19,
+              0
+            ],
+            "diffPixels": 75650,
+            "diffRatio": 0.13133680555555555,
+            "meanPixelChannelDiff": 1.1627891606080634,
+            "bbox": {
+              "x": 283,
+              "y": 120,
+              "width": 385,
+              "height": 372
+            }
+          },
+          "property": {
+            "total": 63,
+            "passed": 63,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.133333,
+          "frame": 68,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.11021137152777778,
+            "rmse": 0.9309542315549137,
+            "maxChannel": 64,
+            "perChannelMax": [
+              64,
+              51,
+              18,
+              0
+            ],
+            "diffPixels": 74771,
+            "diffRatio": 0.1298107638888889,
+            "meanPixelChannelDiff": 1.132020881536068,
+            "bbox": {
+              "x": 284,
+              "y": 112,
+              "width": 397,
+              "height": 370
+            }
+          },
+          "property": {
+            "total": 63,
+            "passed": 63,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.716667,
+          "frame": 103,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.12025651041666667,
+            "rmse": 0.9972242291453033,
+            "maxChannel": 72,
+            "perChannelMax": [
+              72,
+              58,
+              20,
+              0
+            ],
+            "diffPixels": 80074,
+            "diffRatio": 0.1390173611111111,
+            "meanPixelChannelDiff": 1.153395609061618,
+            "bbox": {
+              "x": 284,
+              "y": 113,
+              "width": 396,
+              "height": 367
+            }
+          },
+          "property": {
+            "total": 63,
+            "passed": 63,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.35,
+          "frame": 141,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.10450911458333334,
+            "rmse": 0.9246318242504238,
+            "maxChannel": 71,
+            "perChannelMax": [
+              71,
+              58,
+              19,
+              0
+            ],
+            "diffPixels": 69228,
+            "diffRatio": 0.1201875,
+            "meanPixelChannelDiff": 1.1594008204772634,
+            "bbox": {
+              "x": 283,
+              "y": 118,
+              "width": 379,
+              "height": 373
+            }
+          },
+          "property": {
+            "total": 63,
+            "passed": 63,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.966667,
+          "frame": 178,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.10589453125,
+            "rmse": 0.9357662208793865,
+            "maxChannel": 60,
+            "perChannelMax": [
+              60,
+              50,
+              17,
+              0
+            ],
+            "diffPixels": 67194,
+            "diffRatio": 0.11665625,
+            "meanPixelChannelDiff": 1.2103312795785337,
+            "bbox": {
+              "x": 283,
+              "y": 144,
+              "width": 386,
+              "height": 354
+            }
+          },
+          "property": {
+            "total": 63,
+            "passed": 63,
+            "failed": 0
+          },
+          "propertyFailures": []
+        }
+      ],
+      "bakes": [],
+      "diagnostics": [
+        {
+          "code": "CAP_NATIVE_FILTER",
+          "severity": "info",
+          "message": "duotone on node \"duotoneCard\" compiles to a native SVG filter (feColorMatrix + feComponentTransfer); no baking needed",
+          "loc": {
+            "nodeId": "duotoneCard",
+            "path": "duotoneCard"
+          }
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "browser": "Chrome/156.0.8078.114",
+    "executablePath": "/workspace/.runtime/root/usr/lib/chromium/chromium",
+    "provisioned": null,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "node": "v22.23.4",
+    "arch": "arm64"
+  },
+  "probe": {
+    "collectedAt": "2026-12-02T00:56:07.229Z",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "platform": "Linux x86_64",
+    "language": "en-US",
+    "viewport": {
+      "width": 1280,
+      "height": 900,
+      "devicePixelRatio": 1
+    },
+    "lottie": {
+      "present": true,
+      "version": "5.12.2"
+    },
+    "smil": {
+      "setCurrentTime": true,
+      "pauseAnimations": true,
+      "animateElement": true,
+      "animateTransformElement": true,
+      "animateMotionElement": true,
+      "svgInDom": true
+    },
+    "domMatrix": true,
+    "canvas2d": true,
+    "imageData": true,
+    "colorManagement": "Chromium launched with --force-color-profile=srgb by runtime.acceptance.js"
+  },
+  "summary": {
+    "totalCases": 8,
+    "passedCases": 8,
+    "totalMoments": 70,
+    "passedMoments": 70,
+    "totalPropertyRows": 5670,
+    "failedPropertyRows": 0,
+    "casesWithErrors": 0
+  }
+}

@@ -23,3 +23,11 @@ __pycache__/
 *.log
 .env
 .env.*
+.runtime
+.runtime/
+test/reports/
+
+# Keep the exported sample animations and their manifest available for delivery.
+!/dist/
+/dist/*
+!/dist/assets/

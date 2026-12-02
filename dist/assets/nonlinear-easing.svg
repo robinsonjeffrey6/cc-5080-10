@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="960" height="600" viewBox="0 0 960 600"
+     data-mx-format="motion-exchange-svg" data-mx-project="nonlinear-easing"
+     role="img" aria-label="非线性时间曲线 · 四球竞速">
+  <title>非线性时间曲线 · 四球竞速</title>
+  <defs>
+    
+  </defs>
+<g data-mx-wrapper="bg">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-bg" data-mx-node="bg">
+          
+          
+          <rect x="0" y="0" width="960" height="600" rx="0" fill="#10142b" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="lane-ballLinear">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-lane-ballLinear" data-mx-node="lane-ballLinear">
+          
+          
+          <rect x="80" y="109" width="800" height="2" rx="0" fill="#232a4d" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="lane-ballEaseIn">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-lane-ballEaseIn" data-mx-node="lane-ballEaseIn">
+          
+          
+          <rect x="80" y="229" width="800" height="2" rx="0" fill="#232a4d" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="lane-ballEaseOut">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-lane-ballEaseOut" data-mx-node="lane-ballEaseOut">
+          
+          
+          <rect x="80" y="349" width="800" height="2" rx="0" fill="#232a4d" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="lane-ballBack">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-lane-ballBack" data-mx-node="lane-ballBack">
+          
+          
+          <rect x="80" y="469" width="800" height="2" rx="0" fill="#232a4d" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="startLine">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-startLine" data-mx-node="startLine">
+          
+          
+          <rect x="118" y="70" width="3" height="440" rx="0" fill="#2f3a6b" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="finishLine">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-finishLine" data-mx-node="finishLine">
+          
+          
+          <rect x="819" y="70" width="3" height="440" rx="0" fill="#2f3a6b" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="ballLinear">
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="120 110;820 110" dur="3s" calcMode="spline" keyTimes="0;1" keySplines="0 0 1 1" fill="freeze"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;720" dur="3s" calcMode="spline" keyTimes="0;1" keySplines="0 0 1 1" fill="freeze"/>
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballLinear" data-mx-node="ballLinear">
+          
+          
+          <g data-mx-wrapper="ballLinear-body">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballLinear-body" data-mx-node="ballLinear-body">
+          
+          
+          <ellipse cx="0" cy="0" rx="34" ry="34" fill="#7cf5a3" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+        <g data-mx-wrapper="ballLinear-marker">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballLinear-marker" data-mx-node="ballLinear-marker">
+          
+          
+          <ellipse cx="0" cy="-20" rx="7" ry="7" fill="#0b1020" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="ballEaseIn">
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="120 230;820 230" dur="3s" calcMode="spline" keyTimes="0;1" keySplines="0.55 0 0.45 1" fill="freeze"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;720" dur="3s" calcMode="spline" keyTimes="0;1" keySplines="0 0 1 1" fill="freeze"/>
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballEaseIn" data-mx-node="ballEaseIn">
+          
+          
+          <g data-mx-wrapper="ballEaseIn-body">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballEaseIn-body" data-mx-node="ballEaseIn-body">
+          
+          
+          <ellipse cx="0" cy="0" rx="34" ry="34" fill="#5b8cff" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+        <g data-mx-wrapper="ballEaseIn-marker">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballEaseIn-marker" data-mx-node="ballEaseIn-marker">
+          
+          
+          <ellipse cx="0" cy="-20" rx="7" ry="7" fill="#0b1020" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="ballEaseOut">
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="120 350;820 350" dur="3s" calcMode="spline" keyTimes="0;1" keySplines="0 0 0.58 1" fill="freeze"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;720" dur="3s" calcMode="spline" keyTimes="0;1" keySplines="0 0 1 1" fill="freeze"/>
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballEaseOut" data-mx-node="ballEaseOut">
+          
+          
+          <g data-mx-wrapper="ballEaseOut-body">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballEaseOut-body" data-mx-node="ballEaseOut-body">
+          
+          
+          <ellipse cx="0" cy="0" rx="34" ry="34" fill="#ffd166" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+        <g data-mx-wrapper="ballEaseOut-marker">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballEaseOut-marker" data-mx-node="ballEaseOut-marker">
+          
+          
+          <ellipse cx="0" cy="-20" rx="7" ry="7" fill="#0b1020" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="ballBack">
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="120 470;137.7226 470;155.2045 470;172.4464 470;189.4488 470;206.2124 470;222.7379 470;239.0261 470;255.0776 470;270.8932 470;286.4736 470;301.8198 470;316.9324 470;331.8123 470;346.4604 470;360.8776 470;375.0649 470;389.0231 470;402.7531 470;416.2561 470;429.533 470;442.5848 470;455.4126 470;468.0174 470;480.4005 470;492.5628 470;504.5056 470;516.23 470;527.7373 470;539.0286 470;550.1051 470;560.9682 470;571.6192 470;582.0593 470;592.2899 470;602.3123 470;612.128 470;621.7383 470;631.1446 470;640.3484 470;649.3512 470;658.1545 470;666.7597 470;675.1684 470;683.3821 470;691.4024 470;699.231 470;706.8694 470;714.3192 470;721.5822 470;728.66 470;735.5542 470;742.2666 470;748.7989 470;755.153 470;761.3304 470;767.3331 470;773.1628 470;778.8214 470;784.3106 470;789.6324 470;794.7885 470;799.781 470;804.6117 470;809.2824 470;813.7952 470;818.152 470;822.3547 470;826.4054 470;830.3059 470;834.0584 470;837.6647 470;841.127 470;844.4472 470;847.6275 470;850.6698 470;853.5763 470;856.349 470;858.99 470;861.5014 470;863.8853 470;866.1438 470;868.2791 470;870.2932 470;872.1883 470;873.9666 470;875.6302 470;877.1812 470;878.6218 470;879.9542 470;881.1805 470;882.3029 470;883.3236 470;884.2448 470;885.0686 470;885.7972 470;886.4328 470;886.9776 470;887.4338 470;887.8036 470;888.0891 470;888.2926 470;888.4162 470;888.4621 470;888.4324 470;888.3295 470;888.1554 470;887.9123 470;887.6024 470;887.2279 470;886.7908 470;886.2935 470;885.738 470;885.1264 470;884.461 470;883.7438 470;882.9771 470;882.1628 470;881.3031 470;880.4002 470;879.4561 470;878.4729 470;877.4527 470;876.3976 470;875.3096 470;874.1908 470;873.0432 470;871.869 470;870.67 470;869.4483 470;868.2059 470;866.9448 470;865.667 470;864.3744 470;863.069 470;861.7528 470;860.4276 470;859.0955 470;857.7582 470;856.4177 470;855.0758 470;853.7345 470;852.3955 470;851.0608 470;849.7321 470;848.4112 470;847.0999 470;845.8 470;844.5133 470;843.2415 470;841.9863 470;840.7495 470;839.5328 470;838.3378 470;837.1661 470;836.0196 470;834.8997 470;833.8082 470;832.7466 470;831.7165 470;830.7195 470;829.7571 470;828.8309 470;827.9424 470;827.0931 470;826.2845 470;825.5181 470;824.7953 470;824.1175 470;823.4862 470;822.9028 470;822.3687 470;821.8853 470;821.4538 470;821.0757 470;820.7523 470;820.4848 470;820.2746 470;820.1228 470;820.0309 470;820 470" dur="3s" calcMode="linear" keyTimes="0;0.005556;0.011111;0.016667;0.022222;0.027778;0.033333;0.038889;0.044444;0.05;0.055556;0.061111;0.066667;0.072222;0.077778;0.083333;0.088889;0.094444;0.1;0.105556;0.111111;0.116667;0.122222;0.127778;0.133333;0.138889;0.144444;0.15;0.155556;0.161111;0.166667;0.172222;0.177778;0.183333;0.188889;0.194444;0.2;0.205556;0.211111;0.216667;0.222222;0.227778;0.233333;0.238889;0.244444;0.25;0.255556;0.261111;0.266667;0.272222;0.277778;0.283333;0.288889;0.294444;0.3;0.305556;0.311111;0.316667;0.322222;0.327778;0.333333;0.338889;0.344444;0.35;0.355556;0.361111;0.366667;0.372222;0.377778;0.383333;0.388889;0.394444;0.4;0.405556;0.411111;0.416667;0.422222;0.427778;0.433333;0.438889;0.444444;0.45;0.455556;0.461111;0.466667;0.472222;0.477778;0.483333;0.488889;0.494444;0.5;0.505556;0.511111;0.516667;0.522222;0.527778;0.533333;0.538889;0.544444;0.55;0.555556;0.561111;0.566667;0.572222;0.577778;0.583333;0.588889;0.594444;0.6;0.605556;0.611111;0.616667;0.622222;0.627778;0.633333;0.638889;0.644444;0.65;0.655556;0.661111;0.666667;0.672222;0.677778;0.683333;0.688889;0.694444;0.7;0.705556;0.711111;0.716667;0.722222;0.727778;0.733333;0.738889;0.744444;0.75;0.755556;0.761111;0.766667;0.772222;0.777778;0.783333;0.788889;0.794444;0.8;0.805556;0.811111;0.816667;0.822222;0.827778;0.833333;0.838889;0.844444;0.85;0.855556;0.861111;0.866667;0.872222;0.877778;0.883333;0.888889;0.894444;0.9;0.905556;0.911111;0.916667;0.922222;0.927778;0.933333;0.938889;0.944444;0.95;0.955556;0.961111;0.966667;0.972222;0.977778;0.983333;0.988889;0.994444;1" fill="freeze"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;720" dur="3s" calcMode="spline" keyTimes="0;1" keySplines="0 0 1 1" fill="freeze"/>
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballBack" data-mx-node="ballBack">
+          
+          
+          <g data-mx-wrapper="ballBack-body">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballBack-body" data-mx-node="ballBack-body">
+          
+          
+          <ellipse cx="0" cy="0" rx="34" ry="34" fill="#ff6b9d" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+        <g data-mx-wrapper="ballBack-marker">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-ballBack-marker" data-mx-node="ballBack-marker">
+          
+          
+          <ellipse cx="0" cy="-20" rx="7" ry="7" fill="#0b1020" stroke="none"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+<g data-mx-wrapper="safeFrame">
+  <g transform="translate(0 0)">
+    
+    <g transform="rotate(0)">
+      
+      <g transform="scale(1 1)">
+        
+        <g id="mx-safeFrame" data-mx-node="safeFrame" opacity="0.9">
+          
+          
+          <rect x="24" y="24" width="912" height="552" rx="24" fill="none" stroke="#1e2a4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        
+        </g>
+      </g>
+    </g>
+  </g>
+</g>
+</svg>
