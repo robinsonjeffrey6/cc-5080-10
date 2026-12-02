@@ -2,7 +2,7 @@
 // This is the reference semantics shared by the internal canvas renderer,
 // the property comparison table and the bake rasterizer.
 
-import { resolveEase, mix, mixVec2, nodeMatrix, identity, multiply } from './math.js';
+import { resolveEase, mix, mixVec2, nodeMatrix, identity, multiply, evalTimeRemap } from './math.js';
 import { interpolatePathD } from './path.js';
 
 export const DEFAULT_TRANSFORM = Object.freeze({
@@ -45,33 +45,36 @@ function interpolateValue(a, b, u) {
   return mixVec2(a, b, u);
 }
 
-// Resolve a node's transform at time t into plain values.
-export function evalTransform(node, t) {
+// Resolve a node's transform at local time `localT` (which differs from the
+// parent/wall time when an ancestor carries a timeRemap). The node's OWN
+// transform track is evaluated at its local time; its timeRemap itself is
+// evaluated by the scene walker at the incoming parent time.
+export function evalTransform(node, localT) {
   const tr = node.transform || {};
   return {
-    anchor: evalTrack(tr.anchor, t, DEFAULT_TRANSFORM.anchor),
-    position: evalTrack(tr.position, t, DEFAULT_TRANSFORM.position),
-    scale: evalTrack(tr.scale, t, DEFAULT_TRANSFORM.scale),
-    rotation: evalTrack(tr.rotation, t, DEFAULT_TRANSFORM.rotation),
-    opacity: evalTrack(tr.opacity, t, DEFAULT_TRANSFORM.opacity),
+    anchor: evalTrack(tr.anchor, localT, DEFAULT_TRANSFORM.anchor),
+    position: evalTrack(tr.position, localT, DEFAULT_TRANSFORM.position),
+    scale: evalTrack(tr.scale, localT, DEFAULT_TRANSFORM.scale),
+    rotation: evalTrack(tr.rotation, localT, DEFAULT_TRANSFORM.rotation),
+    opacity: evalTrack(tr.opacity, localT, DEFAULT_TRANSFORM.opacity),
   };
 }
 
-// Resolve animated path geometry at t; static geometry passes through.
-export function evalNodeGeometry(node, t) {
+// Resolve animated path geometry at local time; static geometry passes through.
+export function evalNodeGeometry(node, localT) {
   if (node.shape !== 'path') return null;
   const pt = node.path;
   if (typeof pt === 'string') return { d: pt, morphing: false };
   const kfs = pt.keyframes;
-  if (kfs.length === 1 || t <= kfs[0].t) return { d: kfs[0].d, morphing: kfs.length > 1 };
+  if (kfs.length === 1 || localT <= kfs[0].t) return { d: kfs[0].d, morphing: kfs.length > 1 };
   const last = kfs[kfs.length - 1];
-  if (t >= last.t) return { d: last.d, morphing: true };
+  if (localT >= last.t) return { d: last.d, morphing: true };
   let i = 0;
-  while (i < kfs.length - 1 && t >= kfs[i + 1].t) i += 1;
+  while (i < kfs.length - 1 && localT >= kfs[i + 1].t) i += 1;
   const a = kfs[i];
   const b = kfs[i + 1];
   const span = b.t - a.t;
-  const u = span <= 0 ? 1 : (t - a.t) / span;
+  const u = span <= 0 ? 1 : (localT - a.t) / span;
   const e = resolveEase(a.ease)(u);
   return { d: interpolatePathD(a.d, b.d, e), morphing: true };
 }
@@ -79,17 +82,25 @@ export function evalNodeGeometry(node, t) {
 // Full scene evaluation: returns a flat record per node with local and
 // world matrices and resolved values. Order is depth-first pre-order
 // (painter order: later records paint above earlier ones).
+//
+// A node with a `timeRemap` track remaps the timeline seen by its whole
+// subtree: the node's own transform stays on the incoming (parent) time,
+// while descendants evaluate their tracks at the remapped local time.
 export function evalScene(project, t) {
   const records = [];
-  const visit = (node, parentWorld, parent, depth) => {
-    const transform = evalTransform(node, t);
+  const visit = (node, parentWorld, parent, depth, localT) => {
+    const transform = evalTransform(node, localT);
     const local = nodeMatrix(transform);
     const world = multiply(parentWorld, local);
-    const geometry = node.shape === 'path' ? evalNodeGeometry(node, t) : null;
-    records.push({ node, parent, depth, transform, localMat: local, worldMat: world, geometry, t });
-    for (const child of node.children || []) visit(child, world, node, depth + 1);
+    const geometry = node.shape === 'path' ? evalNodeGeometry(node, localT) : null;
+    records.push({
+      node, parent, depth, transform, localMat: local, worldMat: world,
+      geometry, t, localT,
+    });
+    const childT = node.timeRemap ? evalTimeRemap(node.timeRemap, localT) : localT;
+    for (const child of node.children || []) visit(child, world, node, depth + 1, childT);
   };
-  for (const layer of project.layers || []) visit(layer, identity(), null, 0);
+  for (const layer of project.layers || []) visit(layer, identity(), null, 0, t);
   return records;
 }
 
@@ -99,30 +110,39 @@ export function evalSubtree(project, nodeId, t) {
   const records = [];
   let rootNode = null;
   let parentWorld = identity();
-  const find = (nodes, ancestors) => {
+  let rootLocalT = t;
+  const find = (nodes, ancestors, ancestorLocalT) => {
     for (const n of nodes || []) {
       if (n.id === nodeId) {
         rootNode = n;
-        // Compute the world matrix of the node's parent chain at t.
+        rootLocalT = ancestorLocalT;
+        // Compute the world matrix of the node's parent chain at t, honoring
+        // every ancestor timeRemap for the ancestors' own transforms.
         let m = identity();
-        for (const anc of ancestors) m = multiply(m, nodeMatrix(evalTransform(anc, t)));
+        let curT = t;
+        for (const anc of ancestors) {
+          m = multiply(m, nodeMatrix(evalTransform(anc, curT)));
+          if (anc.timeRemap) curT = evalTimeRemap(anc.timeRemap, curT);
+        }
         parentWorld = m;
         return true;
       }
-      if (find(n.children, [...ancestors, n])) return true;
+      const childT = n.timeRemap ? evalTimeRemap(n.timeRemap, ancestorLocalT) : ancestorLocalT;
+      if (find(n.children, [...ancestors, n], childT)) return true;
     }
     return false;
   };
-  find(project.layers, []);
+  find(project.layers, [], t);
   if (!rootNode) throw new Error(`node ${nodeId} not found`);
-  const visit = (node, pw, depth) => {
-    const transform = evalTransform(node, t);
+  const visit = (node, pw, depth, localT) => {
+    const transform = evalTransform(node, localT);
     const local = nodeMatrix(transform);
     const world = multiply(pw, local);
-    const geometry = node.shape === 'path' ? evalNodeGeometry(node, t) : null;
-    records.push({ node, depth, transform, localMat: local, worldMat: world, geometry });
-    for (const child of node.children || []) visit(child, world, depth + 1);
+    const geometry = node.shape === 'path' ? evalNodeGeometry(node, localT) : null;
+    records.push({ node, depth, transform, localMat: local, worldMat: world, geometry, localT });
+    const childT = node.timeRemap ? evalTimeRemap(node.timeRemap, localT) : localT;
+    for (const child of node.children || []) visit(child, world, depth + 1, childT);
   };
-  visit(rootNode, parentWorld, 0);
-  return { rootNode, records, parentWorld };
+  visit(rootNode, parentWorld, 0, rootLocalT);
+  return { rootNode, records, parentWorld, rootLocalT };
 }

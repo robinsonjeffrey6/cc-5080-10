@@ -64,11 +64,17 @@
           <button id="btnDownloadAsset" class="btn btn-secondary" disabled>下载目标资产</button>
           <button id="btnDownloadReport" class="btn btn-secondary" disabled>下载报告</button>
         </div>
-        <div id="exportStatus" class="export-status" aria-live="polite">尚未导出。选择项目与目标后点击上方按钮。</div>
+        <div id="exportStatus" class="export-status" aria-live="polite">
+          <span id="runStateDot" class="run-dot" data-state="idle" aria-hidden="true"></span>
+          <span id="runStateText">尚未导出。选择项目与目标后点击上方按钮。</span>
+        </div>
       </section>
 
       <section class="panel panel-diagnostics">
-        <h2>定位诊断 · 烘焙计划</h2>
+        <h2>定位诊断 · 烘焙计划 · 输出决策</h2>
+        <div id="decisionPanel" class="decision-panel">
+          <p class="muted">导出后在此显示逐段表达决策（保留曲线 / 矢量采样 / 光栅烘焙）与无法无损回导的节点台账。</p>
+        </div>
         <div id="diagnostics" class="diagnostics">
           <p class="muted">导出后在此显示带节点 / 属性 / 时间定位的诊断；无法表达的效果绝不静默删除。</p>
         </div>
@@ -110,6 +116,7 @@
             <canvas id="heatCanvas" width="480" height="300"></canvas>
             <div class="heat-side">
               <div id="passBanner" class="pass-banner">等待比较…</div>
+              <div id="anomalyBanner" class="anomaly-banner" hidden></div>
               <div id="heatMeta" class="heat-meta"></div>
               <div class="legend">
                 <span class="legend-swatch legend-ref"></span>原图

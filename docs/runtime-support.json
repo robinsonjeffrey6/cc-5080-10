@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T00:56:13.456Z",
+  "generatedAt": "2026-12-02T04:42:37.266Z",
   "targets": {
     "lottie": {
       "target": "lottie",
@@ -2718,18 +2718,969 @@
           }
         }
       ]
+    },
+    {
+      "key": "time-remap-nested:lottie",
+      "projectId": "time-remap-nested",
+      "target": "lottie",
+      "runtime": {
+        "player": "lottie-web",
+        "version": "5.12.2",
+        "renderer": "svg"
+      },
+      "pass": true,
+      "error": null,
+      "checkFrames": [
+        0,
+        24,
+        48,
+        72,
+        90,
+        108,
+        132,
+        156,
+        180,
+        210,
+        239
+      ],
+      "moments": [
+        {
+          "t": 0,
+          "frame": 0,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.12014800347222222,
+            "rmse": 3.137525384470131,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              116,
+              80,
+              0
+            ],
+            "diffPixels": 5019,
+            "diffRatio": 0.008713541666666666,
+            "meanPixelChannelDiff": 18.384870824201368,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.4,
+          "frame": 24,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.20680381944444445,
+            "rmse": 4.127770954832106,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              120,
+              82,
+              0
+            ],
+            "diffPixels": 7396,
+            "diffRatio": 0.012840277777777779,
+            "meanPixelChannelDiff": 21.47449071570218,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.8,
+          "frame": 48,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.27620833333333333,
+            "rmse": 4.989151773264336,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              120,
+              82,
+              0
+            ],
+            "diffPixels": 9096,
+            "diffRatio": 0.015791666666666666,
+            "meanPixelChannelDiff": 23.321020228671944,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.2,
+          "frame": 72,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.29185503472222224,
+            "rmse": 5.111979225038207,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              120,
+              82,
+              0
+            ],
+            "diffPixels": 9587,
+            "diffRatio": 0.016644097222222223,
+            "meanPixelChannelDiff": 23.380063280136294,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.5,
+          "frame": 90,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.29093576388888887,
+            "rmse": 5.105755790037358,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              120,
+              82,
+              0
+            ],
+            "diffPixels": 9573,
+            "diffRatio": 0.016619791666666668,
+            "meanPixelChannelDiff": 23.34050628503778,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.8,
+          "frame": 108,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.2951584201388889,
+            "rmse": 5.1433494764409655,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              120,
+              82,
+              0
+            ],
+            "diffPixels": 9615,
+            "diffRatio": 0.016692708333333334,
+            "meanPixelChannelDiff": 23.575836366788003,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.2,
+          "frame": 132,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.3060160590277778,
+            "rmse": 5.236832486964595,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              120,
+              82,
+              0
+            ],
+            "diffPixels": 9886,
+            "diffRatio": 0.017163194444444443,
+            "meanPixelChannelDiff": 23.773046058399082,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.6,
+          "frame": 156,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.24642230902777779,
+            "rmse": 4.684454983195305,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              120,
+              82,
+              0
+            ],
+            "diffPixels": 8275,
+            "diffRatio": 0.014366319444444444,
+            "meanPixelChannelDiff": 22.870372608257803,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 3,
+          "frame": 180,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.24264149305555555,
+            "rmse": 4.609666586822377,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              120,
+              82,
+              0
+            ],
+            "diffPixels": 8485,
+            "diffRatio": 0.014730902777777779,
+            "meanPixelChannelDiff": 21.962129247692005,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 3.5,
+          "frame": 210,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.21631336805555557,
+            "rmse": 4.282926982995002,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              120,
+              82,
+              0
+            ],
+            "diffPixels": 7756,
+            "diffRatio": 0.013465277777777777,
+            "meanPixelChannelDiff": 21.419374247894105,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 3.983333,
+          "frame": 239,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.1717621527777778,
+            "rmse": 3.8009070098099245,
+            "maxChannel": 127,
+            "perChannelMax": [
+              127,
+              120,
+              82,
+              0
+            ],
+            "diffPixels": 6530,
+            "diffRatio": 0.011336805555555555,
+            "meanPixelChannelDiff": 20.201123021949975,
+            "bbox": {
+              "x": 23,
+              "y": 23,
+              "width": 914,
+              "height": 554
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        }
+      ],
+      "bakes": [],
+      "diagnostics": [
+        {
+          "code": "CAP_REMAP_VECTOR_SAMPLED",
+          "severity": "warning",
+          "message": "timeRemap on \"warpRoot\" (4 segment(s), includes a hold/freeze, non-identity local time) has no native Lottie JSON · lottie-web 5.12.2 expression; the subtree stays vector but its descendant tracks are re-sampled onto the project frame grid through the reference remap evaluator (curve/keyframe edit semantics are lost; geometry/fill/stroke stay editable)",
+          "loc": {
+            "nodeId": "warpRoot",
+            "path": "warpRoot"
+          }
+        }
+      ]
+    },
+    {
+      "key": "time-remap-nested:svg",
+      "projectId": "time-remap-nested",
+      "target": "svg",
+      "runtime": {
+        "player": "browser-native-smil",
+        "version": null
+      },
+      "pass": true,
+      "error": null,
+      "checkFrames": [
+        0,
+        24,
+        48,
+        72,
+        90,
+        108,
+        132,
+        156,
+        180,
+        210,
+        239
+      ],
+      "moments": [
+        {
+          "t": 0,
+          "frame": 0,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.01017361111111111,
+            "rmse": 0.26629857407721047,
+            "maxChannel": 12,
+            "perChannelMax": [
+              6,
+              7,
+              12,
+              0
+            ],
+            "diffPixels": 2489,
+            "diffRatio": 0.0043211805555555555,
+            "meanPixelChannelDiff": 3.13914557385831,
+            "bbox": {
+              "x": 107,
+              "y": 211,
+              "width": 399,
+              "height": 310
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.4,
+          "frame": 24,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.01732248263888889,
+            "rmse": 0.3518262128207303,
+            "maxChannel": 12,
+            "perChannelMax": [
+              8,
+              8,
+              12,
+              0
+            ],
+            "diffPixels": 4425,
+            "diffRatio": 0.007682291666666666,
+            "meanPixelChannelDiff": 3.006478342749529,
+            "bbox": {
+              "x": 179,
+              "y": 84,
+              "width": 489,
+              "height": 437
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 0.8,
+          "frame": 48,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.027167100694444446,
+            "rmse": 0.44899240976633203,
+            "maxChannel": 21,
+            "perChannelMax": [
+              10,
+              13,
+              21,
+              0
+            ],
+            "diffPixels": 6829,
+            "diffRatio": 0.011855902777777778,
+            "meanPixelChannelDiff": 3.0552545516669105,
+            "bbox": {
+              "x": 251,
+              "y": 60,
+              "width": 441,
+              "height": 461
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.2,
+          "frame": 72,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.029508246527777778,
+            "rmse": 0.4705460960120934,
+            "maxChannel": 25,
+            "perChannelMax": [
+              18,
+              19,
+              25,
+              0
+            ],
+            "diffPixels": 7367,
+            "diffRatio": 0.012789930555555556,
+            "meanPixelChannelDiff": 3.0761956472557803,
+            "bbox": {
+              "x": 272,
+              "y": 68,
+              "width": 416,
+              "height": 453
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.5,
+          "frame": 90,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.02762847222222222,
+            "rmse": 0.4443491651343069,
+            "maxChannel": 22,
+            "perChannelMax": [
+              22,
+              14,
+              12,
+              0
+            ],
+            "diffPixels": 7249,
+            "diffRatio": 0.012585069444444444,
+            "meanPixelChannelDiff": 2.9271163838690395,
+            "bbox": {
+              "x": 272,
+              "y": 76,
+              "width": 416,
+              "height": 445
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 1.8,
+          "frame": 108,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.029121961805555555,
+            "rmse": 0.460536843290282,
+            "maxChannel": 35,
+            "perChannelMax": [
+              35,
+              30,
+              30,
+              0
+            ],
+            "diffPixels": 7438,
+            "diffRatio": 0.012913194444444444,
+            "meanPixelChannelDiff": 3.006946311732545,
+            "bbox": {
+              "x": 272,
+              "y": 89,
+              "width": 416,
+              "height": 432
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.2,
+          "frame": 132,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.02796137152777778,
+            "rmse": 0.4534192052554065,
+            "maxChannel": 12,
+            "perChannelMax": [
+              8,
+              8,
+              12,
+              0
+            ],
+            "diffPixels": 6745,
+            "diffRatio": 0.011710069444444445,
+            "meanPixelChannelDiff": 3.183741042747714,
+            "bbox": {
+              "x": 269,
+              "y": 116,
+              "width": 418,
+              "height": 405
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 2.6,
+          "frame": 156,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.021359375,
+            "rmse": 0.40093856899918107,
+            "maxChannel": 12,
+            "perChannelMax": [
+              11,
+              9,
+              12,
+              0
+            ],
+            "diffPixels": 4811,
+            "diffRatio": 0.008352430555555556,
+            "meanPixelChannelDiff": 3.4096861359384745,
+            "bbox": {
+              "x": 287,
+              "y": 226,
+              "width": 383,
+              "height": 295
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 3,
+          "frame": 180,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.022098524305555554,
+            "rmse": 0.4144330757861341,
+            "maxChannel": 30,
+            "perChannelMax": [
+              29,
+              29,
+              30,
+              0
+            ],
+            "diffPixels": 5065,
+            "diffRatio": 0.008793402777777778,
+            "meanPixelChannelDiff": 3.3507732806844355,
+            "bbox": {
+              "x": 272,
+              "y": 126,
+              "width": 401,
+              "height": 395
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 3.5,
+          "frame": 210,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.01930251736111111,
+            "rmse": 0.36853984124288836,
+            "maxChannel": 12,
+            "perChannelMax": [
+              8,
+              9,
+              12,
+              0
+            ],
+            "diffPixels": 5227,
+            "diffRatio": 0.009074652777777777,
+            "meanPixelChannelDiff": 2.836107391110261,
+            "bbox": {
+              "x": 340,
+              "y": 118,
+              "width": 423,
+              "height": 403
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        },
+        {
+          "t": 3.983333,
+          "frame": 239,
+          "pixelPass": true,
+          "pixelFailures": [],
+          "metrics": {
+            "width": 960,
+            "height": 600,
+            "pixels": 576000,
+            "mae": 0.015729166666666666,
+            "rmse": 0.3343993371205551,
+            "maxChannel": 20,
+            "perChannelMax": [
+              10,
+              12,
+              20,
+              0
+            ],
+            "diffPixels": 4070,
+            "diffRatio": 0.007065972222222223,
+            "meanPixelChannelDiff": 2.968058968058968,
+            "bbox": {
+              "x": 425,
+              "y": 126,
+              "width": 425,
+              "height": 407
+            }
+          },
+          "property": {
+            "total": 84,
+            "passed": 84,
+            "failed": 0
+          },
+          "propertyFailures": []
+        }
+      ],
+      "bakes": [],
+      "diagnostics": [
+        {
+          "code": "CAP_REMAP_VECTOR_SAMPLED",
+          "severity": "warning",
+          "message": "timeRemap on \"warpRoot\" (4 segment(s), includes a hold/freeze, non-identity local time) has no native Animated SVG · native SMIL expression; the subtree stays vector but its descendant tracks are re-sampled onto the project frame grid through the reference remap evaluator (curve/keyframe edit semantics are lost; geometry/fill/stroke stay editable)",
+          "loc": {
+            "nodeId": "warpRoot",
+            "path": "warpRoot"
+          }
+        }
+      ]
     }
   ],
   "runtime": {
     "browser": "Chrome/156.0.8078.114",
     "executablePath": "/workspace/.runtime/root/usr/lib/chromium/chromium",
-    "provisioned": null,
+    "provisioned": {
+      "provisionedAt": "2026-12-02T03:26:41Z",
+      "chromium": "unknown",
+      "executablePath": "/workspace/.runtime/root/usr/lib/chromium/chromium",
+      "libraryPath": "/workspace/.runtime/root/usr/lib/arm64-linux-gnu:/workspace/.runtime/root/usr/lib/arm64-linux-gnu/pulseaudio:/workspace/.runtime/root/lib/arm64-linux-gnu:/workspace/.runtime/root/usr/lib/chromium",
+      "packages": [
+        "chromium-common_156.0.8078.114-1~deb12u1_arm64",
+        "chromium_156.0.8078.114-1~deb12u1_arm64",
+        "libasound2_1.2.8-1+b1_arm64",
+        "libasyncns0_0.8-6+b3_arm64",
+        "libatk-bridge2.0-0_2.46.0-5_arm64",
+        "libatk1.0-0_2.46.0-5_arm64",
+        "libatspi2.0-0_2.46.0-5_arm64",
+        "libavahi-client3_0.8-10+deb12u1_arm64",
+        "libavahi-common3_0.8-10+deb12u1_arm64",
+        "libbrotli1_1.0.9-2+deb12u1_arm64",
+        "libbsd0_0.11.7-2_arm64",
+        "libcairo2_1.16.0-7_arm64",
+        "libcups2_2.4.2-3+deb12u10_arm64",
+        "libdatrie1_0.2.13-2+b1_arm64",
+        "libdbus-1-3_1.14.10-1~deb12u1_arm64",
+        "libdouble-conversion3_3.2.1-1_arm64",
+        "libdrm2_2.4.114-1+b1_arm64",
+        "libegl1_1.6.0-1_arm64",
+        "libexpat1_2.5.0-1+deb12u5_arm64",
+        "libflac12_1.4.2+ds-2_arm64",
+        "libfontconfig1_2.14.1-4_arm64",
+        "libfreetype6_2.12.1+dfsg-5+deb12u4_arm64",
+        "libgbm1_22.3.6-1+deb12u2_arm64",
+        "libgdk-pixbuf-2.0-0_2.42.10+dfsg-1+deb12u4_arm64",
+        "libgl1_1.6.0-1_arm64",
+        "libgles2_1.6.0-1_arm64",
+        "libglib2.0-0_2.74.6-2+deb12u9_arm64",
+        "libglvnd0_1.6.0-1_arm64",
+        "libglx-mesa0_22.3.6-1+deb12u2_arm64",
+        "libgraphite2-3_1.3.14-1+deb12u1_arm64",
+        "libgtk-3-0_3.24.38-2~deb12u3_arm64",
+        "libharfbuzz-subset0_6.0.0+dfsg-3_arm64",
+        "libharfbuzz0b_6.0.0+dfsg-3_arm64",
+        "libjpeg62-turbo_1%3a2.1.5-2_arm64",
+        "libjson-c5_0.16-2_arm64",
+        "libminizip1_1.1-8+deb12u1_arm64",
+        "libmp3lame0_3.100-6_arm64",
+        "libmpg123-0_1.31.2-1+deb12u1_arm64",
+        "libnotify4_0.8.1-1_arm64",
+        "libnspr4_2%3a4.35-1_arm64",
+        "libnss3_2%3a3.87.1-1+deb12u4_arm64",
+        "libogg0_1.3.5-3_arm64",
+        "libopengl0_1.6.0-1_arm64",
+        "libopenh264-7_2.3.1+dfsg-3+deb12u2_arm64",
+        "libopus0_1.3.1-3_arm64",
+        "libpango-1.0-0_1.50.12+ds-1_arm64",
+        "libpangocairo-1.0-0_1.50.12+ds-1_arm64",
+        "libpciaccess0_0.17-2_arm64",
+        "libpixman-1-0_0.42.2-1_arm64",
+        "libpng16-16_1.6.39-2+deb12u6_arm64",
+        "libpulse0_16.1+dfsg1-2+b1_arm64",
+        "libsecret-1-0_0.20.5-3_arm64",
+        "libsndfile1_1.2.0-1+deb12u1_arm64",
+        "libsystemd0_252.39-1~deb12u2_arm64",
+        "libthai-data_0.1.29-1_all",
+        "libthai0_0.1.29-1_arm64",
+        "libudev1_252.39-1~deb12u2_arm64",
+        "libuuid1_2.38.1-5+deb12u3_arm64",
+        "libvorbis0a_1.3.7-1_arm64",
+        "libvorbisenc2_1.3.7-1_arm64",
+        "libvorbisfile3_1.3.7-1_arm64",
+        "libwayland-client0_1.21.0-1_arm64",
+        "libwayland-cursor0_1.21.0-1_arm64",
+        "libwayland-egl1_1.21.0-1_arm64",
+        "libwayland-server0_1.21.0-1_arm64",
+        "libwebp7_1.2.4-0.2+deb12u1_arm64",
+        "libx11-6_2%3a1.8.4-2+deb12u2_arm64",
+        "libx11-xcb1_2%3a1.8.4-2+deb12u2_arm64",
+        "libxcb-composite0_1.15-1_arm64",
+        "libxcb-cursor0_0.1.4-1_arm64",
+        "libxcb-dri3-0_1.15-1_arm64",
+        "libxcb-image0_0.4.0-2_arm64",
+        "libxcb-keysyms1_0.4.0-1+b2_arm64",
+        "libxcb-present0_1.15-1_arm64",
+        "libxcb-randr0_1.15-1_arm64",
+        "libxcb-render-util0_0.3.9-1+b1_arm64",
+        "libxcb-render0_1.15-1_arm64",
+        "libxcb-shm0_1.15-1_arm64",
+        "libxcb-sync1_1.15-1_arm64",
+        "libxcb-util1_0.4.0-1+b1_arm64",
+        "libxcb-xfixes0_1.15-1_arm64",
+        "libxcb-xkb1_1.15-1_arm64",
+        "libxcb1_1.15-1_arm64",
+        "libxcomposite1_1%3a0.4.5-1_arm64",
+        "libxdamage1_1%3a1.1.6-1_arm64",
+        "libxext6_2%3a1.3.4-1+b1_arm64",
+        "libxfixes3_1%3a6.0.0-2_arm64",
+        "libxi6_2%3a1.8-1+b1_arm64",
+        "libxkbcommon-x11-0_1.5.0-1_arm64",
+        "libxkbcommon0_1.5.0-1_arm64",
+        "libxkbfile1_1%3a1.1.0-1_arm64",
+        "libxnvctrl0_525.85.05-3~deb12u1_arm64",
+        "libxrandr2_2%3a1.5.2-2+b1_arm64",
+        "libxrender1_1%3a0.9.10-1.1_arm64",
+        "libxshmfence1_1.3-1_arm64",
+        "libxss1_1%3a1.2.3-1_arm64",
+        "libxtst6_2%3a1.2.3-1.1_arm64"
+      ]
+    },
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
     "node": "v22.23.4",
     "arch": "arm64"
   },
   "probe": {
-    "collectedAt": "2026-12-02T00:56:07.229Z",
+    "collectedAt": "2026-12-02T04:42:30.120Z",
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
     "platform": "Linux x86_64",
     "language": "en-US",
@@ -2756,11 +3707,11 @@
     "colorManagement": "Chromium launched with --force-color-profile=srgb by runtime.acceptance.js"
   },
   "summary": {
-    "totalCases": 8,
-    "passedCases": 8,
-    "totalMoments": 70,
-    "passedMoments": 70,
-    "totalPropertyRows": 5670,
+    "totalCases": 10,
+    "passedCases": 10,
+    "totalMoments": 92,
+    "passedMoments": 92,
+    "totalPropertyRows": 7518,
     "failedPropertyRows": 0,
     "casesWithErrors": 0
   }

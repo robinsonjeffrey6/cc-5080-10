@@ -108,6 +108,18 @@ async function domState(page) {
     stageHasSvg: !!document.querySelector('#targetStage svg'),
     filterInStage: !!document.querySelector('#targetStage svg #mx-filter-duotoneCard'),
     filterHookInStage: !!document.querySelector('#targetStage svg [filter="url(#mx-filter-duotoneCard)"]'),
+    runState: document.getElementById('runStateDot')?.dataset.state || null,
+    runStateText: document.getElementById('runStateText')?.textContent || null,
+    decisionCards: [...document.querySelectorAll('#decisionPanel .decision-card')].map((c) => ({
+      strategy: c.dataset.strategy,
+      node: c.querySelector('.decision-node')?.textContent || null,
+      lossy: !!c.querySelector('.lossy-tag'),
+      lostItems: c.querySelectorAll('.decision-loss li').length,
+    })),
+    decisionText: document.getElementById('decisionPanel').textContent,
+    anomalyHidden: document.getElementById('anomalyBanner').hidden,
+    anomalyText: document.getElementById('anomalyBanner').textContent,
+    anomalyCards: document.querySelectorAll('#metricsCards .metric-card.anomaly').length,
     errorHidden: document.getElementById('errorBanner').hidden,
     errorText: document.getElementById('errorText').textContent,
   }));
@@ -160,13 +172,13 @@ async function main() {
     // ---- Step 1: runtime badges and project/target catalogue -----------
     const initialDom = await waitFor(async () => {
       const d = await domState(page);
-      return d.lottieVersion === '5.12.2' && d.projectItems === 4 && d.targetCards.length === 2 ? d : null;
+      return d.lottieVersion === '5.12.2' && d.projectItems === 5 && d.targetCards.length === 2 ? d : null;
     }, { timeout: 30000, label: 'GUI ready badges/list' });
     record('runtime badges pin lottie-web 5.12.2 and SMIL availability',
       /5\.12\.2/.test(initialDom.badgeLottie) && initialDom.lottieVersion === '5.12.2' && /SMIL/.test(initialDom.badgeSmil),
       { badgeLottie: initialDom.badgeLottie, badgeSmil: initialDom.badgeSmil, lottieVersion: initialDom.lottieVersion });
-    record('project list exposes all four samples and both targets',
-      JSON.stringify(initialDom.projectIds) === JSON.stringify(['nested-transforms', 'nonlinear-easing', 'path-morph', 'effect-bake'])
+    record('project list exposes all five samples and both targets',
+      JSON.stringify(initialDom.projectIds) === JSON.stringify(['nested-transforms', 'nonlinear-easing', 'path-morph', 'effect-bake', 'time-remap-nested'])
         && JSON.stringify(initialDom.targetCards) === JSON.stringify(['lottie', 'svg']),
       { projectIds: initialDom.projectIds, targetCards: initialDom.targetCards });
 
@@ -227,6 +239,82 @@ async function main() {
     record('SVG stage contains the exact duotone filter and hooked node; CAP_NATIVE_FILTER shown',
       svgDom.filterInStage && svgDom.filterHookInStage && svgDom.diagText.includes('CAP_NATIVE_FILTER'),
       { filterInStage: svgDom.filterInStage, filterHookInStage: svgDom.filterHookInStage, diag: svgDom.diagText.slice(0, 300) });
+
+    // ---- Step 5b: time-remap nested sample -> decision/lossy panel ------
+    await waitBusyIdle(page);
+    const remapEpochBefore = await guiEpoch(page);
+    // The running-state dot must show "running" while the export is in flight.
+    const runningDotSeen = page.evaluate(async () => {
+      window.__MX_GUI__.selectProjectById('time-remap-nested');
+      let saw = false;
+      for (let i = 0; i < 40; i += 1) {
+        if (document.getElementById('runStateDot').dataset.state === 'running') { saw = true; break; }
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      return saw;
+    });
+    const remapCmp = await waitCompare(page, 'time-remap-nested', 'svg', 0, remapEpochBefore, 300000);
+    await waitBusyIdle(page);
+    observations.remapSvgT0 = summarizeCompare(remapCmp);
+    const remapDom = await domState(page);
+    record('time-remap-nested/svg passes the pixel+property gate at t=0',
+      remapCmp.lastCompare.verdict.pass && remapDom.failCells === 0 && remapDom.passClass.includes('pass'),
+      observations.remapSvgT0);
+    record('running-state indicator transitions running -> ok across the export',
+      (await runningDotSeen) === true && remapDom.runState === 'ok' && /导出完成/.test(remapDom.runStateText || ''),
+      { finalState: remapDom.runState, text: remapDom.runStateText });
+    record('expression-decision panel shows the warpRoot vector-baked decision with a lossy round-trip tag',
+      remapDom.decisionCards.length === 1
+        && remapDom.decisionCards[0].strategy === 'vector-baked'
+        && remapDom.decisionCards[0].node === 'warpRoot'
+        && remapDom.decisionCards[0].lossy === true
+        && remapDom.decisionCards[0].lostItems >= 1
+        && remapDom.diagText.includes('CAP_REMAP_VECTOR_SAMPLED'),
+      remapDom.decisionCards);
+
+    // Seek onto a check frame inside the freeze plateau (frame 90 -> t=1.5s);
+    // content must stay frozen and the gate must still pass with no anomaly.
+    const freezeEpochBefore = await guiEpoch(page);
+    const freezeT = 90 / 60;
+    await page.evaluate(async (t) => { await window.__MX_GUI__.setTime(t); }, freezeT);
+    const freezeCmp = await waitCompare(page, 'time-remap-nested', 'svg', freezeT, freezeEpochBefore, 120000);
+    const freezeDom = await domState(page);
+    observations.remapSvgFreeze = summarizeCompare(freezeCmp);
+    record('time-remap freeze plateau t=1.5s passes and shows no diff-anomaly banner',
+      freezeCmp.lastCompare.verdict.pass && freezeDom.anomalyHidden === true && freezeDom.anomalyCards === 0,
+      { anomalyHidden: freezeDom.anomalyHidden, anomalyCards: freezeDom.anomalyCards, metrics: observations.remapSvgFreeze.metrics });
+
+    // Switch the same sample to Lottie: decision stays vector-baked (no
+    // rasterization needed) and the panel/lossy ledger remain consistent.
+    await waitBusyIdle(page);
+    const remapLEpochBefore = await guiEpoch(page);
+    await page.evaluate(() => window.__MX_GUI__.selectTarget('lottie'));
+    const remapLottie = await waitCompare(page, 'time-remap-nested', 'lottie', freezeT, remapLEpochBefore, 300000);
+    await waitBusyIdle(page);
+    const remapLDom = await domState(page);
+    observations.remapLottieFreeze = summarizeCompare(remapLottie);
+    record('time-remap-nested/lottie vector-bakes (no PNG) and passes at the freeze frame',
+      remapLottie.lastCompare.verdict.pass
+        && remapLDom.decisionCards.length === 1
+        && remapLDom.decisionCards[0].strategy === 'vector-baked'
+        && remapLDom.bakeText === null
+        && remapLDom.failCells === 0,
+      { decision: remapLDom.decisionCards, bakeText: remapLDom.bakeText, metrics: observations.remapLottieFreeze.metrics });
+
+    // ---- Step 5c: diff-anomaly marker must flag a perturbed capture ------
+    const anomalyEpochBefore = await guiEpoch(page);
+    await page.evaluate(() => window.__MX_GUI__.__perturbNextCapture());
+    await page.evaluate(async (tt) => { await window.__MX_GUI__.setTime(tt); }, freezeT);
+    const anomalyCmp = await waitCompare(page, 'time-remap-nested', 'lottie', freezeT, anomalyEpochBefore, 120000);
+    const anomalyDom = await domState(page);
+    record('perturbed target capture is marked with a visible diff-anomaly banner and outlined metric cards',
+      anomalyCmp.lastCompare.verdict.pass === false
+        && anomalyDom.anomalyHidden === false
+        && /差异异常/.test(anomalyDom.anomalyText)
+        && anomalyDom.anomalyCards >= 1
+        && anomalyDom.passClass.includes('fail'),
+      { anomalyText: anomalyDom.anomalyText.slice(0, 200), anomalyCards: anomalyDom.anomalyCards, pass: anomalyCmp.lastCompare.verdict.pass });
+    await page.screenshot({ path: SHOT_FAIL, fullPage: true });
 
     // Main evidence screenshot (passing SVG result).
     await page.screenshot({ path: SHOT_MAIN, fullPage: true });

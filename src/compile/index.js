@@ -37,6 +37,7 @@ export async function exportAsset(project, targetId, options = {}) {
   const check = checkExport(project, targetId, {
     bake: options.bake !== false,
     bakeFps: options.bakeFps || project.fps || 60,
+    vectorBake: options.vectorBake,
   });
 
   const errors = check.diagnostics.filter((d) => d.severity === 'error');
@@ -88,11 +89,11 @@ export async function exportAsset(project, targetId, options = {}) {
   let mime;
 
   if (targetId === 'svg') {
-    content = compileSvg(project);
+    content = compileSvg(project, { sampleFps: options.sampleFps });
     filename = `${project.id || 'motion-exchange'}.svg`;
     mime = 'image/svg+xml; charset=utf-8';
   } else if (targetId === 'lottie') {
-    document = compileLottie(project, { bakes: baked });
+    document = compileLottie(project, { bakes: baked, sampleFps: options.sampleFps });
     content = lottieJsonString(document);
     filename = `${project.id || 'motion-exchange'}.lottie.json`;
     mime = 'application/json; charset=utf-8';
@@ -109,14 +110,19 @@ export async function exportAsset(project, targetId, options = {}) {
     exportedAt: new Date().toISOString(),
     duration: project.duration,
     fps: project.fps,
+    sampleFps: options.sampleFps || project.fps || 60,
+    vectorBake: options.vectorBake !== false,
     size: { width: project.width, height: project.height },
     artifact: { filename, mime },
     diagnostics: check.diagnostics,
     bakePlan: check.bakePlan.map((p) => ({
       rootId: p.rootId, reason: p.reason, bakeFps: p.bakeFps, scope: p.scope,
+      timeRemap: !!p.timeRemap,
     })),
     bakes: bakeSummaries,
     mappings: check.maps,
+    expressionDecisions: check.expressionDecisions,
+    lossyRoundTrip: check.lossyNodes,
     contentBytes: typeof TextEncoder !== 'undefined'
       ? new TextEncoder().encode(content).length
       : Buffer.byteLength(content, 'utf8'),

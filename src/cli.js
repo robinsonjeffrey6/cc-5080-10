@@ -32,6 +32,7 @@ Motion Exchange (动画交换台) v${VERSION}
   doctor                              检查 Node / lottie-web / 光栅器 / 独立浏览器运行时
   export <projectId|project.json> --target lottie|svg [--out dir]
                                      [--no-bake] [--bake-fps 60]
+                                     [--sample-fps 60] [--raster-bake]
   build-assets [--out dist/assets]    构建全部样例 × 全部目标到 dist/
   help                                显示本帮助
 
@@ -199,12 +200,18 @@ async function cmdExport(opts) {
   const project = loadProjectArg(projectArg);
   const bake = opts.flags['no-bake'] !== true && opts.flags.bake !== false;
   const bakeFps = Number(opts.flags['bake-fps'] || project.fps || 60);
+  // Vector re-sample grid for remapped/frame-composed tracks; defaults to the
+  // project fps. --raster-bake forces the remap subtree to a PNG sequence.
+  const sampleFps = Number(opts.flags['sample-fps'] || project.fps || 60);
+  const vectorBake = opts.flags['raster-bake'] !== true;
 
-  console.log(`导出 ${project.id} -> ${target} (bake=${bake}, bakeFps=${bakeFps})`);
+  console.log(`导出 ${project.id} -> ${target} (bake=${bake}, bakeFps=${bakeFps}, sampleFps=${sampleFps}, vectorBake=${vectorBake})`);
   try {
     const result = await exportAsset(project, target, {
       bake,
       bakeFps,
+      sampleFps,
+      vectorBake,
       rasterizer: createNodeRasterizer(),
       onProgress: (e) => {
         if (e.phase === 'bake') {

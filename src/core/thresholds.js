@@ -67,6 +67,22 @@ export const CASE_PIXEL_THRESHOLDS = Object.freeze({
   // per-pixel mapping (maxChannel <= 72 at filter-region edges; ~12-14% of
   // card pixels by a few levels). MAE <= 0.12, RMSE <= 1.00.
   'effect-bake:svg': { mae: 0.3, rmse: 2, maxChannel: 100, diffRatio: 0.16 },
+
+  // time-remap-nested:lottie — remapped/held subtree content is encoded as
+  // a dense 60fps linear frame-grid (no target-native time remap); values
+  // match the reference to float precision, so every residual sits on
+  // moving round-join stroke edges where lottie's SVG rasterizer offsets
+  // ~1px AA coverage (sharp back-out spline + morphing blob + orbit ticks).
+  // Observed: maxChannel 127, MAE <= 0.31, RMSE <= 5.24, diffRatio <= 1.72%;
+  // all 924 property/matrix rows pass near-exactly (0 failures).
+  'time-remap-nested:lottie': { mae: 0.6, rmse: 8, maxChannel: 140, diffRatio: 0.025 },
+
+  // time-remap-nested:svg — SMIL keeps the native splines where easing stays
+  // inside [0,1] and only forces dense linear sampling for the back-out
+  // segment and remapped descendants; residuals are even smaller, confined
+  // to the same morphing/orbiting stroke AA bands (maxChannel 35 at three
+  // check frames, MAE <= 0.03, RMSE <= 0.48, diffRatio <= 1.29%).
+  'time-remap-nested:svg': { mae: 0.08, rmse: 1, maxChannel: 45, diffRatio: 0.02 },
 });
 
 export function thresholdsFor(projectId, targetId) {

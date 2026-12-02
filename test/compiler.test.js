@@ -24,6 +24,8 @@ import { bakeFrameTimes, bakeSubtree } from '../src/compile/bake.js';
 import { createNodeRasterizer, nodeCanvasFactory } from '../src/node/raster.js';
 import { CompileError } from '../src/core/model.js';
 import { durationFrames } from '../src/core/time.js';
+import { evalTimeRemap } from '../src/core/math.js';
+import { evalTrack } from '../src/core/eval.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(HERE, '..', 'src', 'cli.js');
@@ -42,8 +44,9 @@ const nested = byId('nested-transforms');
 const nonlinear = byId('nonlinear-easing');
 const morph = byId('path-morph');
 const effect = byId('effect-bake');
+const remapSample = byId('time-remap-nested');
 
-for (const p of [nested, nonlinear, morph, effect]) assert.ok(p, 'sample project exists');
+for (const p of [nested, nonlinear, morph, effect, remapSample]) assert.ok(p, 'sample project exists');
 
 const rasterizer = createNodeRasterizer();
 // One real 180-frame Node-canvas bake shared by the bake contract tests.
@@ -286,6 +289,7 @@ describe('Lottie JSON contract (lottie-web 5.12.2)', () => {
     assertLottieKeyframeContract(compileLottie(nested));
     assertLottieKeyframeContract(compileLottie(nonlinear));
     assertLottieKeyframeContract(compileLottie(morph));
+    assertLottieKeyframeContract(compileLottie(remapSample));
     assertLottieKeyframeContract(bakeDoc); // includes 180 static bake image layers
   });
 });
@@ -459,11 +463,129 @@ describe('animated SVG / native SMIL contract', () => {
   });
 });
 
+describe('time remap: per-segment export decisions and frame-grid encoding', () => {
+  const remapNode = remapSample.layers.find((l) => l.id === 'warpRoot');
+  const opFrames = durationFrames(remapSample.duration, remapSample.fps);
+
+  test('capability check records a vector-bake decision, warning and lossy ledger on both targets', () => {
+    for (const target of ['lottie', 'svg']) {
+      const check = checkExport(remapSample, target);
+      assert.deepEqual(check.diagnostics.filter((d) => d.severity === 'error'), []);
+      const decision = check.expressionDecisions.find((d) => d.nodeId === 'warpRoot');
+      assert.ok(decision, `${target}: decision present`);
+      assert.equal(decision.kind, 'time-remap');
+      assert.equal(decision.strategy, 'vector-baked');
+      assert.equal(decision.hasHold, true);
+      assert.equal(decision.nonLinear, true);
+      assert.equal(decision.segments, 4);
+      assert.ok(decision.editabilityLost.length >= 3);
+      const warn = check.diagnostics.find((d) => d.code === 'CAP_REMAP_VECTOR_SAMPLED');
+      assert.ok(warn && warn.severity === 'warning' && warn.loc.nodeId === 'warpRoot');
+      assert.equal(check.bakePlan.length, 0, `${target}: vector bake never schedules PNG frames`);
+      const lossy = check.lossyNodes.find((n) => n.nodeId === 'warpRoot');
+      assert.ok(lossy && lossy.reason === 'time-remap' && lossy.targetStrategy === 'vector-baked');
+    }
+  });
+
+  test('vectorBake:false only rasterizes on Lottie and is rejected with --no-bake semantics', () => {
+    const svgCheck = checkExport(remapSample, 'svg', { vectorBake: false });
+    assert.equal(svgCheck.expressionDecisions[0].strategy, 'vector-baked',
+      'SVG has no raster pipeline: the opt-out cannot downgrade it');
+
+    const lotCheck = checkExport(remapSample, 'lottie', { vectorBake: false, bake: true });
+    assert.equal(lotCheck.expressionDecisions[0].strategy, 'raster-baked');
+    assert.equal(lotCheck.bakePlan[0].rootId, 'warpRoot');
+    assert.equal(lotCheck.bakePlan[0].timeRemap, true);
+    assert.ok(lotCheck.diagnostics.some((d) => d.code === 'CAP_REMAP_RASTER_BAKED'));
+
+    const noBake = checkExport(remapSample, 'lottie', { vectorBake: false, bake: false });
+    assert.ok(noBake.diagnostics.some((d) => d.code === 'CAP_BAKE_DISABLED' && d.loc.nodeId === 'warpRoot'));
+  });
+
+  test('Lottie: remap owner keeps native curves while descendants become dense linear frame keys', () => {
+    const doc = compileLottie(remapSample);
+    const owner = layerByLn(doc, 'mx-warpRoot');
+    const spinner = layerByLn(doc, 'mx-warpSpinner');
+    const morphLayer = layerByLn(doc, 'mx-warpMorph');
+
+    // Owner position stays on authored keyframes (4 keys, authored tangents).
+    assert.equal(owner.ks.p.a, 1);
+    assert.equal(owner.ks.p.k.length, 4);
+    assert.equal(owner.ks.p.k[0].t, 0);
+    assert.ok(owner.ks.p.k[0].o.x.length === 2, 'owner vec2 keeps per-dimension handles');
+
+    // Descendant rotation is re-sampled onto the full frame grid (opFrames+1
+    // linear keys, zero handles), regardless of its authored 2 keyframes.
+    assert.equal(spinner.ks.r.a, 1);
+    assert.equal(spinner.ks.r.k.length, opFrames + 1);
+    assert.deepEqual(spinner.ks.r.k[0].t, 0);
+    assert.deepEqual(spinner.ks.r.k.at(-1).t, opFrames);
+    assert.deepEqual(spinner.ks.r.k[7].o, { x: [0], y: [0] });
+    assert.deepEqual(spinner.ks.r.k[7].i, { x: [1], y: [1] });
+    assert.equal(spinner.ks.r.k.at(-1).o, undefined);
+    assertLottieKeyframeContract(doc);
+
+    // Dense values equal the reference track evaluated at remapped local time.
+    const rotationTrack = remapNode.children[0].transform.rotation;
+    for (const frame of [0, 30, 72, 90, 108, 150, 200, 240]) {
+      const wallT = frame / 60;
+      const localT = evalTimeRemap(remapNode.timeRemap, wallT);
+      const expected = Math.round(evalTrack(rotationTrack, localT, 0) * 1000) / 1000;
+      assert.deepEqual(spinner.ks.r.k[frame].s, [expected], `frame ${frame}`);
+    }
+
+    // Path morph under the remap becomes dense shape keyframes on the grid.
+    const sh = morphLayer.shapes[0].it.find((i) => i.ty === 'sh');
+    assert.equal(sh.ks.a, 1);
+    assert.equal(sh.ks.k.length, opFrames + 1);
+    assert.equal(typeof sh.ks.k[10].o.x, 'number', 'shape tangents stay bare scalars');
+  });
+
+  test('SVG: owner wrappers keep keySplines while remapped descendants force dense linear slots', () => {
+    const svg = compileSvg(remapSample);
+    const ownerStart = svg.indexOf('data-mx-wrapper="warpRoot"');
+    const spinnerStart = svg.indexOf('data-mx-wrapper="warpSpinner"');
+    const ownerSeg = svg.slice(ownerStart, spinnerStart);
+    // The owner is NOT remapped: its scale track has spline-safe ease-in-out
+    // segments and must keep native keySplines (no dense remap sampling).
+    assert.ok(ownerSeg.includes('calcMode="spline"'), 'owner keeps native spline animation');
+    assert.ok(ownerSeg.includes('keySplines='), 'owner emits authored easing tangents');
+
+    const morphStart = svg.indexOf('id="mx-warpMorph"');
+    const spinnerSeg = svg.slice(spinnerStart, morphStart);
+    const rotateTag = spinnerSeg.match(/<animateTransform[^>]*type="rotate"[^>]*>/);
+    assert.ok(rotateTag, 'spinner rotation animateTransform present');
+    contains(rotateTag[0], 'calcMode="linear"');
+    assert.equal(rotateTag[0].includes('keySplines'), false);
+    // 4s @60fps -> 241 dense slots.
+    assert.equal(rotateTag[0].match(/values="([^"]*)"/)[1].split(';').length, 241);
+
+    // The morph path under the remap is also dense (not authored 4-key spline).
+    // Dense path slots make this tag very large, so search the document tail.
+    const morphSeg = svg.slice(morphStart);
+    const dTag = morphSeg.match(/<animate\s+attributeName="d"[\s\S]*?\/>/);
+    assert.ok(dTag);
+    contains(dTag[0], 'calcMode="linear"');
+    assert.equal(dTag[0].match(/values="([^"]*)"/)[1].split(';').length, 241);
+  });
+
+  test('export report surfaces the decision ledger and keeps artifacts vector', async () => {
+    for (const target of ['lottie', 'svg']) {
+      const out = await exportAsset(remapSample, target, { rasterizer });
+      assert.equal(out.report.diagnostics.filter((d) => d.severity === 'error').length, 0);
+      assert.equal(out.report.expressionDecisions[0].nodeId, 'warpRoot');
+      assert.equal(out.report.lossyRoundTrip[0].reason, 'time-remap');
+      assert.equal(out.report.bakes.length, 0, 'vector strategy emits no PNG frames');
+      assert.ok(out.report.contentBytes > 1000);
+    }
+  });
+});
+
 describe('CLI auxiliary entry point', () => {
   test('list prints the samples and pinned targets', () => {
     const r = spawnCli(['list']);
     assert.equal(r.status, 0, r.stderr);
-    for (const id of ['nested-transforms', 'nonlinear-easing', 'path-morph', 'effect-bake']) {
+    for (const id of ['nested-transforms', 'nonlinear-easing', 'path-morph', 'effect-bake', 'time-remap-nested']) {
       contains(r.stdout, id);
     }
     contains(r.stdout, 'lottie');
@@ -524,19 +646,19 @@ describe('CLI auxiliary entry point', () => {
     assert.equal(fs.existsSync(path.join(out, 'effect-bake.lottie.json')), false);
   });
 
-  test('build-assets produces the full 4x2 tree, manifest and reports', () => {
+  test('build-assets produces the full 5x2 tree, manifest and reports', () => {
     const assetsDir = path.join(tmpRoot, 'dist', 'assets');
     const r = spawnCli(['build-assets', '--out', assetsDir], { timeout: 300000 });
     assert.equal(r.status, 0, r.stderr + r.stdout);
     const manifest = JSON.parse(fs.readFileSync(path.join(assetsDir, 'manifest.json'), 'utf8'));
-    assert.equal(manifest.assets.length, 8);
+    assert.equal(manifest.assets.length, 10);
     for (const entry of manifest.assets) {
       assert.ok(fs.existsSync(path.join(assetsDir, entry.filename)), entry.filename);
       assert.ok(entry.bytes > 1000);
       assert.equal(entry.diagnostics.error, 0);
     }
     const reportDir = path.join(tmpRoot, 'dist', 'reports');
-    assert.equal(fs.readdirSync(reportDir).filter((f) => f.endsWith('.report.json')).length, 8);
+    assert.equal(fs.readdirSync(reportDir).filter((f) => f.endsWith('.report.json')).length, 10);
     const bakeAsset = JSON.parse(fs.readFileSync(path.join(assetsDir, 'effect-bake.lottie.json'), 'utf8'));
     assert.equal(bakeAsset.assets.length, 180);
     assert.equal(bakeAsset.layers.filter((l) => String(l.ln || '').startsWith('mx-bake-')).length, 180);

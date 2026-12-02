@@ -394,11 +394,169 @@ function effectBakeProject() {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Sample 5: nested time remap (hold/freeze + non-identity local time) with an
+// editable morphing path and sharp easing inside the remapped subtree.
+//
+// The remap owner's OWN transform stays on wall time (native curves preserved
+// by both compilers); everything in its subtree is driven by local time
+// through evalTimeRemap, which neither target can express natively, so the
+// exporters re-sample the subtree onto the project frame grid (vector bake).
+// A hold plateau freezes local time from wall frame 60 to 120.
+// ---------------------------------------------------------------------------
+function warpBlobKeyframes() {
+  const A = smoothClosedD(circleVertices(118, 8));
+  const starPts = Array.from({ length: 8 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const rad = i % 2 === 0 ? 152 : 74;
+    return { x: Math.cos(a) * rad, y: Math.sin(a) * rad };
+  });
+  const B = smoothClosedD(starPts, 0.18);
+  const Cpts = Array.from({ length: 8 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2;
+    const rad = 108 + 34 * Math.sin(3 * a + 0.7) + 18 * Math.cos(2 * a);
+    return { x: Math.cos(a) * rad, y: Math.sin(a) * rad };
+  });
+  const C = smoothClosedD(Cpts, 0.16);
+  return [
+    { t: F(0), d: A, ease: E.backOut },
+    { t: F(60), d: B, ease: E.easeInOut },
+    { t: F(120), d: C, ease: E.overshoot },
+    { t: F(180), d: A, ease: E.easeInOut },
+  ];
+}
+
+function timeRemapProject() {
+  // wall frames 0..60: local time runs 0 -> 0.5s (half-speed ramp)
+  // wall frames 60..120: local time frozen at 0.5s (hold / freeze plateau)
+  // wall frames 120..180: local time 0.5s -> 2s (catch-up, 1.5x)
+  // wall frames 180..240: local time 2s -> 3s (identity-ish tail)
+  const timeRemap = {
+    keyframes: [
+      { t: F(0), v: F(0), ease: E.easeInOut },
+      { t: F(60), v: F(30), ease: 'hold' },
+      { t: F(120), v: F(30), ease: E.easeInOut },
+      { t: F(180), v: F(120), ease: E.linear },
+      { t: F(240), v: F(180) },
+    ],
+  };
+
+  return {
+    format: 'motion-exchange',
+    version: 1,
+    id: 'time-remap-nested',
+    name: '时间重映射 · 冻结嵌套动画',
+    description: '父组带停顿/冻结的时间重映射（目标端无原生表达），子树含可编辑形变路径、back-out 尖锐缓动与复合变换；导出器对父组保留原生曲线，对子树按帧网格矢量烘焙并记录不可无损回导节点。',
+    width: 960, height: 600, fps: FPS, duration: F(240),
+    background: '#0a0f1e',
+    colorSpace: 'sRGB',
+    checkFrames: [0, 24, 48, 72, 90, 108, 132, 156, 180, 210, 239],
+    layers: [
+      backgroundNode('bg', '#0a0f1e'),
+      { id: 'warpGrid', name: '参考刻度线', kind: 'shape', shape: 'rect', x: 78, y: 60, w: 804, h: 2, fill: '#1d2947', transform: {} },
+      {
+        // Linear marker OUTSIDE the remap subtree: proves non-remapped tracks
+        // keep their native curve path while the subtree freezes.
+        id: 'linearMarker', name: '重映射外的线性参考', kind: 'group',
+        transform: {
+          anchor: constVec(0, 0),
+          position: vecTrack([[0, [120, 520], E.linear], [240, [840, 520]]]),
+        },
+        children: [
+          {
+            id: 'linearMarkerDot', name: '参考点', kind: 'shape', shape: 'ellipse',
+            cx: 0, cy: 0, rx: 12, ry: 12, fill: '#7cf5a3',
+            stroke: '#e6fff0', strokeWidth: 2, transform: {},
+          },
+        ],
+      },
+      {
+        id: 'warpRoot', name: '时间重映射父组（自身曲线保留）', kind: 'group',
+        timeRemap,
+        transform: {
+          anchor: constVec(0, 0),
+          position: vecTrack([
+            [0, [360, 300], E.backOut],
+            [60, [480, 268], E.easeInOut],
+            [180, [480, 332], E.easeInOut],
+            [240, [600, 300]],
+          ]),
+          scale: {
+            keyframes: [
+              { t: F(0), v: { x: 0.82, y: 0.82 }, ease: E.easeOut },
+              { t: F(40), v: { x: 1, y: 1 }, ease: E.easeInOut },
+              { t: F(200), v: { x: 1, y: 1 }, ease: E.easeIn },
+              { t: F(240), v: { x: 0.9, y: 0.9 } },
+            ],
+          },
+        },
+        children: [
+          {
+            id: 'warpSpinner', name: '旋转环（本地时间驱动）', kind: 'group',
+            transform: {
+              anchor: constVec(0, 0),
+              position: constVec(0, 0),
+              rotation: numTrack([[0, 0, E.linear], [240, 540]]),
+              scale: {
+                keyframes: [
+                  { t: F(0), v: { x: 0.9, y: 0.9 }, ease: E.backOut },
+                  { t: F(90), v: { x: 1.06, y: 1.06 }, ease: E.easeInOut },
+                  { t: F(240), v: { x: 0.94, y: 0.94 } },
+                ],
+              },
+            },
+            children: [
+              {
+                id: 'warpRing', name: '环轮廓', kind: 'shape', shape: 'ellipse',
+                cx: 0, cy: 0, rx: 196, ry: 196, fill: null,
+                stroke: '#2f3f6e', strokeWidth: 3, transform: {},
+              },
+              {
+                id: 'warpMorph', name: '可编辑形变路径（子树内）', kind: 'shape', shape: 'path',
+                path: { keyframes: warpBlobKeyframes() },
+                fill: '#5b8cff', stroke: '#dce7ff', strokeWidth: 5, strokeLinejoin: 'round',
+                transform: { opacity: constNum(0.95) },
+              },
+              {
+                id: 'warpSatellite', name: '卫星复合变换组', kind: 'group',
+                transform: {
+                  anchor: constVec(0, 0),
+                  position: vecTrack([
+                    [0, [168, 0], E.easeInOut],
+                    [60, [0, 168], E.backOut],
+                    [120, [-168, 0], E.easeInOut],
+                    [180, [0, -168], E.easeInOut],
+                    [240, [168, 0]],
+                  ]),
+                  rotation: numTrack([[0, 0, E.linear], [240, 720]]),
+                },
+                children: [
+                  {
+                    id: 'warpSatelliteDot', name: '卫星点', kind: 'shape', shape: 'ellipse',
+                    cx: 0, cy: 0, rx: 16, ry: 16, fill: '#ff6b9d',
+                    stroke: '#ffe3ef', strokeWidth: 3, transform: {},
+                  },
+                  {
+                    id: 'warpSatelliteTick', name: '卫星朝向标记', kind: 'shape', shape: 'rect',
+                    x: -3, y: -30, w: 6, h: 16, rx: 3, fill: '#ffe3ef', transform: {},
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      safeFrame(),
+    ],
+  };
+}
+
 export const PROJECTS = [
   nestedTransformsProject(),
   nonlinearEasingProject(),
   pathMorphProject(),
   effectBakeProject(),
+  timeRemapProject(),
 ];
 
 export function getProject(id) {

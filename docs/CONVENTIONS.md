@@ -11,7 +11,7 @@
 
 ## 1. 画幅与坐标
 
-- 画幅由 `project.width / project.height` 给出（整数，校验范围 16..4096）；四个样例与全部验收捕获均使用 **960 × 600**。
+- 画幅由 `project.width / project.height` 给出（整数，校验范围 16..4096）；五个样例与全部验收捕获均使用 **960 × 600**。
 - 坐标系：**画布像素，原点在左上角，x 向右，y 向下（y-down）**。
 - 角度：**正值在屏幕上为顺时针**。`rotationDeg(90)` 把局部点 `(1,0)` 映到 `(0,1)`（向右的方向转到向下），把 `(0,-1)`（向上）映到 `(1,0)`（见 `unit.test.js` 的断言）。
 - 背景：`project.background`（如 effect-bake 的 `#141225`）由一个铺满画幅的底层节点/背景层绘制；参考与目标捕获均为不透明 960×600 RGBA。
@@ -105,6 +105,14 @@ id 钩子 `mx-<id>` 是**最内层（锚点）组**：它的 `getCTM()` 包含�
 - **SVG 安全 spline**：当一段的四个控制点坐标全部位于 `[0,1]`（x 单调、y 不越界）时，输出 `keySplines="x1 y1 x2 y2;…"`（段间以 `;` 连接，与关键帧段一一对应）。编译资产中的实测字符串：`ease-in-out` 段为 `0.42 0 0.58 1`（nested-transforms 齿轮的两段旋转、path-morph 波浪的 3 个 `d` 关键帧两段 morph 均输出 `keySplines="0.42 0 0.58 1;0.42 0 0.58 1"`；effect-bake 子树的 6 条动画同此）；`linear` 段为 `0 0 1 1`（如波浪的 opacity 轨道）；`ease-out` 为 `0 0 0.58 1`、`ease-in` 为 `0.42 0 1 1`；nonlinear 样例另有一条项目自定义 `0.55 0 0.45 1`。这些字符串由 `test/compiler.test.js` 按样例锁定。
 - **SVG 不安全回退（稠密 60fps 线性槽）**：SMIL `keySplines` 一旦含越界坐标（Chromium 会拒绝整个动画元素），编译器改为在项目帧率网格上稠密采样：`f = 0..round(duration·fps)` 共 `N+1` 个槽（3s → **181 槽**，3.2s → **193 槽**），每槽 `value` 由内部缓动求解器在 `f/fps` 处求值，槽间 `calcMode="linear"`、无 `keySplines`，`keyTimes` 均匀。受影响样例：`ballBack` 位置 y1=1.56（181 槽）、`blob` path morph 过冲 y1=1.4（193 槽，两个 `<animate attributeName="d">` 标签之一）。这样过冲曲线在 SMIL 下仍被保真播放，而不是被丢弃或被浏览器拒绝。
 
+### 节点时间重映射（timeRemap）与采样网格
+
+- 模型在节点上可选 `timeRemap: { keyframes: [{ t, v, ease }] }`：`t` 是**父级（墙）秒**，`v` 是该节点子树的**本地秒**，`ease:'hold'` 表达冻结停顿。`src/core/eval.js` 的 `evalTimeRemap` 是唯一求值器（普通缓动用 `cubicBezier`，hold 段取前一关键帧值）。
+- **拥有者自身的变换仍按进来的墙时间走原生曲线，只有其子树内容按重映射后的本地时间求值**；嵌套重映射由外向内 `reduce` 复合。`evalSubtree` 返回 `rootLocalT`，`renderSubtree` 用它绘制根节点，子节点 `drawNodePlain` 再各自套用本节点的 `evalTimeRemap`。
+- 两个目标都没有原生时间重映射：Lottie 无法表达墙→本地时间曲线，SMIL 也无法对一棵子树改时间轴。导出器因此对**重映射子树**做逐段决策（`src/core/capabilities.js` 的 `expressionDecisions`）：拥有者自身可 1:1 表达的缓动保留 `native-curve`；子树内轨道在重映射后的本地时间网格上稠密采样为 `vector-baked`（Lottie/SVG 均如此，诊断 `CAP_REMAP_VECTOR_SAMPLED`）；Lottie 下若子树还带 duotone/非常态混合或调用方显式 `vectorBake:false`，退到 `raster-baked` PNG 序列（`CAP_REMAP_RASTER_BAKED`）。
+- **采样网格帧率参数化**：`compileLottie/compileSvg(project, { sampleFps })` 决定稠密矢量槽的网格（默认等于 `project.fps`）；光栅序列用 `bakeFps`。矢量烘焙在 `f = 0..round(duration·sampleFps)` 上取**重映射后的本地时间**求值，再把关键帧钉回墙帧 `secondsToFrame(wallT, project.fps)`；`sampleFps < project.fps` 时槽更稀、体积更小，但 off-grid 时刻由目标在两槽间线性插值（误差由 `experiment:decision` 的 off-grid 探针实测）。
+- 无法无损回导的节点写入报告 `lossyRoundTrip`（`time-remap-nested` 为 `warpRoot`，reason=`time-remap`，丢失语义：关键帧切向/缓动、子树关键帧时间、时间重映射曲线本身），GUI 决策面板据此打「不可无损回导」标签。
+
 ---
 
 ## 4. 颜色约定
@@ -176,9 +184,9 @@ ks.a.k = [w/2, h/2]                     = [207.5, 201.5]
 - `bbox`：所有差异像素的外接矩形；`meanPixelChannelDiff`：差异像素上的平均 RGB 通道差。
 - 热图 `buildHeatmap` 以三通道绝对和放大着色，供 GUI 显示。
 
-判定 `metricsPassThresholds` 对四项指标使用**严格 `>`**（等于阈值算通过）。默认阈值为 `{mae:4, rmse:8, maxChannel:24, diffRatio:0.02}`；`src/core/thresholds.js` 按 run#5/最终验收报告中**锁定运行时**的实测系统边差给出 8 个 `project:target` 覆盖值（只覆盖 Canvas2D 参考与 Blink-SVG 目标捕获之间的系统性光栅器/取整边差，余量刻意保持很小）。例如 `effect-bake:svg = {mae:0.3, rmse:2, maxChannel:100, diffRatio:0.16}`，`effect-bake:lottie = {mae:0.02, rmse:0.6, maxChannel:80, diffRatio:0.03}`。
+判定 `metricsPassThresholds` 对四项指标使用**严格 `>`**（等于阈值算通过）。默认阈值为 `{mae:4, rmse:8, maxChannel:24, diffRatio:0.02}`；`src/core/thresholds.js` 按最终验收报告中**锁定运行时**的实测系统边差给出 10 个 `project:target` 覆盖值（5 样例 × 2 目标，只覆盖 Canvas2D 参考与 Blink-SVG 目标捕获之间的系统性光栅器/取整边差，余量刻意保持很小）。例如 `effect-bake:svg = {mae:0.3, rmse:2, maxChannel:100, diffRatio:0.16}`，`effect-bake:lottie = {mae:0.02, rmse:0.6, maxChannel:80, diffRatio:0.03}`，新增 `time-remap-nested:lottie = {mae:0.6, rmse:8, maxChannel:140, diffRatio:0.025}`、`time-remap-nested:svg = {mae:0.08, rmse:1, maxChannel:45, diffRatio:0.02}`。
 
-属性闸门与像素闸门**独立**：矩阵分量行 tol `0.02`（烘焙放置行 `0.5`；透明度行 `0.015`），`comparePropertyRow` 用 `|expected−actual| <= tol`。harness 把矩阵行展开为六个分量后汇总，最终运行是 **5670/5670 分量行通过**。变异测试（`scripts/mutation-check.mjs`）证明：篡改矩阵/时间/颜色/路径/阈值等 9 种植入变异都会让合并闸门失败，而 pristine 基线全部通过。
+属性闸门与像素闸门**独立**：矩阵分量行 tol `0.02`（烘焙放置行 `0.5`；透明度行 `0.015`），`comparePropertyRow` 用 `|expected−actual| <= tol`。harness 把矩阵行展开为六个分量后汇总，最终运行是 **7518/7518 分量行通过**（10 用例 / 92 时刻，0 失败）。变异测试（`scripts/mutation-check.mjs`）证明：5 项 Node 拒绝路径检查通过、篡改矩阵/时间/颜色/路径/阈值等 9 种植入变异都会让合并闸门失败，而 pristine 基线全部通过。
 
 ---
 

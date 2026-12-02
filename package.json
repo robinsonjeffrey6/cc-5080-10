@@ -15,6 +15,7 @@
     "test:runtime": "node test/runtime.acceptance.js",
     "test:gui": "node test/gui.smoke.js",
     "test:mutations": "node scripts/mutation-check.mjs",
+    "experiment:decision": "node scripts/decision-experiment.mjs",
     "test:all": "npm test && npm run test:runtime && npm run test:gui"
   },
   "dependencies": {

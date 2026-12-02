@@ -158,6 +158,31 @@ export function clamp(v, lo, hi) {
   return Math.min(hi, Math.max(lo, v));
 }
 
+// Evaluate a node-level time-remap track: local/subtree time s as a function
+// of parent timeline time t. Keyframes share the {t, v, ease} shape as other
+// tracks but both axes are seconds; `hold` segments freeze the subtree.
+// Outside the authored range the remap clamps to its end values, matching
+// evalTrack's clamp semantics. This is the single reference implementation
+// used by the scene evaluator, both compilers' dense samplers and every
+// test, so all target paths approximate the same remap function.
+export function evalTimeRemap(remap, t) {
+  if (!remap || !Array.isArray(remap.keyframes)) return t;
+  const kfs = remap.keyframes;
+  if (kfs.length === 0) return t;
+  if (kfs.length === 1) return kfs[0].v;
+  if (t <= kfs[0].t) return kfs[0].v;
+  const last = kfs[kfs.length - 1];
+  if (t >= last.t) return last.v;
+  let i = 0;
+  while (i < kfs.length - 1 && t >= kfs[i + 1].t) i += 1;
+  const a = kfs[i];
+  const b = kfs[i + 1];
+  const span = b.t - a.t;
+  const u = span <= 0 ? 1 : (t - a.t) / span;
+  const e = resolveEase(a.ease)(u);
+  return mix(a.v, b.v, e);
+}
+
 export function round3(v) {
   return Math.round(v * 1000) / 1000;
 }

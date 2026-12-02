@@ -111,6 +111,44 @@ function validateValue(v, kind, path, diags) {
   }
 }
 
+// Node-level time remap: { keyframes: [{t (parent seconds), v (local seconds), ease}] }.
+// Both axes are seconds; `v` must stay within the project duration so the
+// remapped subtree never addresses time the model does not define. The
+// authored `t` axis follows the same non-decreasing/grid rules as tracks.
+function validateTimeRemap(node, project, path, diags) {
+  const remap = node.timeRemap;
+  if (remap == null) return;
+  const rp = `${path}.timeRemap`;
+  if (!isPlainObject(remap) || !Array.isArray(remap.keyframes)) {
+    diags.push(diag('MODEL_BAD_TIME_REMAP', 'error', 'timeRemap must be { keyframes: [{t,v,ease}] }', { path: rp }));
+    return;
+  }
+  const kfs = remap.keyframes;
+  if (kfs.length === 0) {
+    diags.push(diag('MODEL_EMPTY_TRACK', 'error', 'timeRemap keyframes list is empty', { path: rp }));
+    return;
+  }
+  let lastT = -Infinity;
+  kfs.forEach((kf, i) => {
+    const kp = `${rp}.keyframes[${i}]`;
+    if (!isPlainObject(kf) || !Number.isFinite(kf.t) || !Number.isFinite(kf.v)) {
+      diags.push(diag('MODEL_BAD_KEYFRAME', 'error', 'timeRemap keyframe needs numeric t and v (seconds)', { path: kp }));
+      return;
+    }
+    if (kf.t < -1e-9 || kf.t > project.duration + 1e-6) {
+      diags.push(diag('MODEL_TIME_OUT_OF_RANGE', 'error', `timeRemap t ${kf.t}s outside [0, ${project.duration}]s`, { path: kp, time: kf.t }));
+    }
+    if (kf.t < lastT - 1e-9) {
+      diags.push(diag('MODEL_TIME_NOT_MONOTONIC', 'error', `timeRemap t must be non-decreasing at ${kf.t}`, { path: kp }));
+    }
+    lastT = kf.t;
+    if (kf.v < -1e-9 || kf.v > project.duration + 1e-6) {
+      diags.push(diag('MODEL_REMAP_VALUE_RANGE', 'error', `timeRemap local time v=${kf.v}s outside [0, ${project.duration}]s`, { path: kp, time: kf.v }));
+    }
+    validEase(kf.ease, `${kp}.ease`, diags);
+  });
+}
+
 function validateNode(node, ctx, path, diags) {
   const { project, ids } = ctx;
   if (!isPlainObject(node)) {
@@ -136,6 +174,7 @@ function validateNode(node, ctx, path, diags) {
   validateTrack(tr.scale, project.duration, 'vec2', `${path}.transform.scale`, diags);
   validateTrack(tr.rotation, project.duration, 'number', `${path}.transform.rotation`, diags);
   validateTrack(tr.opacity, project.duration, 'number', `${path}.transform.opacity`, diags);
+  validateTimeRemap(node, project, path, diags);
 
   if (node.blend != null && !BLEND_MODES.includes(node.blend)) {
     diags.push(diag('MODEL_BAD_BLEND', 'error', `blend mode "${node.blend}" not in subset ${BLEND_MODES.join(',')}`, loc));

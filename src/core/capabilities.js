@@ -90,6 +90,30 @@ function locOf(node, path) {
   return { nodeId: node?.id, path };
 }
 
+// A timeRemap on a node remaps the timeline of its whole subtree. Neither
+// target in this subset can express non-linear local time natively:
+// Lottie 5.12.2 expressions/time-remap layers are outside the emitted
+// schema, and SMIL has no per-group time warp. The exporter therefore picks
+// one of three per-subtree expressions, recorded as an expressionDecision:
+//   - native-curve:  no remap, authored keyframes/easings map 1:1 (editable);
+//   - vector-baked:  subtree stays vector but every descendant track is
+//                    re-sampled onto the project frame grid through the
+//                    reference remap evaluator (curves/keyframes lost);
+//   - raster-baked:  the whole subtree becomes a PNG frame sequence
+//                    (all edit semantics lost), reserved for subtrees that
+//                    already require a raster bake (effect/blend) or an
+//                    explicit vector-bake opt-out.
+export function remapSubtreeIds(project) {
+  const ids = new Set();
+  walkNodes(project.layers, (node) => {
+    if (node.timeRemap && Array.isArray(node.timeRemap.keyframes) && node.timeRemap.keyframes.length > 1) {
+      ids.add(node.id);
+      for (const child of node.children || []) walkNodes([child], (d) => ids.add(d.id));
+    }
+  });
+  return ids;
+}
+
 /**
  * Pre-export capability check.
  * Returns { target, diagnostics, bakePlan, maps }.
@@ -112,11 +136,73 @@ export function checkExport(project, targetId, options = {}) {
   const bake = options.bake !== false;
   const bakePlan = [];
   const maps = [];
+  const expressionDecisions = [];
+  const remapRoots = [];
 
   if (validation.errors.length === 0) {
     walkNodes(project.layers, (node, parent, depth) => {
       const path = nodePath(project, node.id);
       const loc = locOf(node, path);
+
+      if (node.timeRemap && Array.isArray(node.timeRemap.keyframes) && node.timeRemap.keyframes.length > 1) {
+        remapRoots.push(node);
+        const segments = node.timeRemap.keyframes.length - 1;
+        const hasHold = node.timeRemap.keyframes.some((kf) => {
+          const e = kf.ease;
+          return e === 'hold' || (e && typeof e === 'object' && e.type === 'hold');
+        });
+        const nonLinear = node.timeRemap.keyframes.some((kf, i) => {
+          if (i === node.timeRemap.keyframes.length - 1) return false;
+          const a = node.timeRemap.keyframes[i];
+          const b = node.timeRemap.keyframes[i + 1];
+          // A remap segment is identity-ish only when v advances exactly like t.
+          return Math.abs((b.v - a.v) - (b.t - a.t)) > 1e-9;
+        });
+        const needsRaster = targetId === 'lottie' && (
+          (node.effects || []).some((e) => BAKABLE_EFFECTS.has(e.type))
+          || (node.kind === 'group' && node.blend && node.blend !== 'normal')
+          || options.vectorBake === false
+        );
+        const strategy = needsRaster ? 'raster-baked' : 'vector-baked';
+        expressionDecisions.push({
+          kind: 'time-remap',
+          nodeId: node.id,
+          path,
+          strategy,
+          segments,
+          hasHold,
+          nonLinear,
+          editabilityLost: ['keyframe tangents/easing', 'subtree keyframe times', 'time-remap curve (target has no native time warp)'],
+        });
+        diagnostics.push(diag(
+          strategy === 'raster-baked' ? 'CAP_REMAP_RASTER_BAKED' : 'CAP_REMAP_VECTOR_SAMPLED',
+          'warning',
+          `timeRemap on "${node.id}" (${segments} segment(s)${hasHold ? ', includes a hold/freeze' : ''}${nonLinear ? ', non-identity local time' : ''}) has no native ${target.label} expression; `
+          + (strategy === 'raster-baked'
+            ? 'the subtree is rasterized to a frame-grid PNG sequence (all subtree edit semantics are lost)'
+            : 'the subtree stays vector but its descendant tracks are re-sampled onto the project frame grid through the reference remap evaluator (curve/keyframe edit semantics are lost; geometry/fill/stroke stay editable)'),
+          loc,
+        ));
+        if (strategy === 'raster-baked') {
+          if (!bakePlan.some((p) => p.rootId === node.id)) {
+            bakePlan.push({
+              rootId: node.id,
+              reason: node.effects?.length ? `effect:${node.effects[0].type}+time-remap` : 'time-remap',
+              bakeFps: options.bakeFps || project.fps || 60,
+              scope: 'minimal subtree',
+              timeRemap: true,
+            });
+          }
+          if (!bake) {
+            diagnostics.push(diag(
+              'CAP_BAKE_DISABLED',
+              'error',
+              `--no-bake requested but timeRemap on "${node.id}" cannot be expressed natively and raster baking is the only remaining path on this target`,
+              loc,
+            ));
+          }
+        }
+      }
 
       for (const effect of node.effects || []) {
         if (!BAKABLE_EFFECTS.has(effect.type)) {
@@ -200,7 +286,17 @@ export function checkExport(project, targetId, options = {}) {
     { kind: 'transform', mapping: 'M = T(position)·R(rotation)·S(scale)·T(-anchor), y-down, clockwise positive' },
   );
 
-  return { target, diagnostics, bakePlan, maps };
+  // Lossy round-trip ledger: every node whose authored editable semantics
+  // cannot be reconstructed from the emitted target artifact.
+  const lossyNodes = expressionDecisions.map((d) => ({
+    nodeId: d.nodeId,
+    path: d.path,
+    reason: 'time-remap',
+    targetStrategy: d.strategy,
+    lostSemantics: d.editabilityLost,
+  }));
+
+  return { target, diagnostics, bakePlan, maps, expressionDecisions, lossyNodes };
 }
 
 // Static capability evidence template; runtime.acceptance.js fills the probe

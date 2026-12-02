@@ -56,6 +56,10 @@ window.__MX_GUI__ = {
     return selectProject(p, { autoExport: true });
   },
   selectTarget: (id) => selectTarget(id),
+  // Test-only: inject a synthetic pixel perturbation into the next target
+  // capture so the diff-anomaly marker can be exercised without depending on
+  // a naturally failing (cross-rasterizer-flaky) sample. Resets after one use.
+  __perturbNextCapture: () => { state.perturbNextCapture = true; },
   snapshot: () => ({
     projectId: state.project.id,
     targetId: state.targetId,
@@ -247,11 +251,15 @@ function selectProject(project, { autoExport = false } = {}) {
     div.textContent = line;
     meta.appendChild(div);
   }
+  $('decisionPanel').innerHTML = '<p class="muted">导出后在此显示逐段表达决策（保留曲线 / 矢量采样 / 光栅烘焙）与无法无损回导的节点台账。</p>';
   $('diagnostics').innerHTML = '<p class="muted">导出后在此显示带节点 / 属性 / 时间定位的诊断；无法表达的效果绝不静默删除。</p>';
   $('propTableBody').innerHTML = '<tr><td colspan="5" class="muted">导出并选择时刻后，这里显示矩阵 / 透明度逐项比对。</td></tr>';
   $('metricsCards').innerHTML = '';
   $('passBanner').className = 'pass-banner';
   $('passBanner').textContent = '等待比较…';
+  $('anomalyBanner').hidden = true;
+  $('anomalyBanner').textContent = '';
+  $('anomalyBanner').classList.remove('severe');
   $('heatMeta').textContent = '';
   const heatCtx = $('heatCanvas').getContext('2d');
   heatCtx.clearRect(0, 0, $('heatCanvas').width, $('heatCanvas').height);
@@ -341,8 +349,17 @@ function applyProjectJson(project, source) {
 
 function setStatus(text, kind = '') {
   const el = $('exportStatus');
-  el.textContent = text;
   el.className = `export-status${kind ? ` ${kind}` : ''}`;
+  $('runStateText').textContent = text;
+  const dot = $('runStateDot');
+  const stateByKind = { busy: 'running', ok: 'ok', error: 'error' };
+  dot.dataset.state = stateByKind[kind] || 'idle';
+}
+
+function setRunState(running, text, kind = 'busy') {
+  state.busy = running;
+  $('btnExport').disabled = running;
+  setStatus(text, running ? kind : '');
 }
 
 function setTargetPlaceholder(text) {
@@ -394,6 +411,7 @@ async function runExport() {
     });
     if (token !== state.exportToken) return;
     state.result = result;
+    renderDecisions(result.report);
     renderDiagnostics(result.report);
     await mountTarget(result, token);
     if (token !== state.exportToken) return;
@@ -406,7 +424,8 @@ async function runExport() {
     await runComparison();
   } catch (err) {
     if (token === state.exportToken) {
-      setStatus('导出被诊断阻止或运行失败，见左侧诊断与顶部异常条。', '');
+      setStatus('导出被诊断阻止或运行失败，见左侧诊断与顶部异常条。', 'error');
+      renderDecisions(null);
       renderDiagnostics(err.diagnostics || (err instanceof CompileError ? err.diagnostics : []));
       showError(err, '导出失败');
       setTargetPlaceholder('导出失败，请查看诊断 / 异常信息。');
@@ -457,6 +476,72 @@ async function mountTarget(result, token) {
     log('原生 SMIL SVG 已注入并暂停在时间轴', 'ok');
   }
   $('targetStageLabel').textContent = `${result.report.runtime.player} ${result.report.runtime.version}`;
+}
+
+// Surface the per-segment expression decisions and the lossy round-trip
+// ledger (nodes whose editable semantics cannot be reconstructed from the
+// emitted target artifact). Driven entirely from the export report.
+function renderDecisions(report) {
+  const wrap = $('decisionPanel');
+  wrap.innerHTML = '';
+  const decisions = report?.expressionDecisions || [];
+  const lossy = report?.lossyRoundTrip || [];
+  if (decisions.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = '本项目在当前目标上全部走原生曲线映射，无需采样/烘焙，无不可无损回导节点。';
+    wrap.appendChild(p);
+    return;
+  }
+  const lossyById = new Map(lossy.map((l) => [l.nodeId, l]));
+  for (const d of decisions) {
+    const card = document.createElement('div');
+    card.className = 'decision-card';
+    card.dataset.strategy = d.strategy;
+
+    const head = document.createElement('div');
+    head.className = 'decision-head';
+    const strat = document.createElement('span');
+    strat.className = `decision-strategy ${d.strategy}`;
+    strat.textContent = d.strategy;
+    const node = document.createElement('span');
+    node.className = 'decision-node';
+    node.textContent = d.nodeId;
+    head.append(strat, node);
+    if (lossyById.has(d.nodeId)) {
+      const tag = document.createElement('span');
+      tag.className = 'lossy-tag';
+      tag.textContent = '不可无损回导';
+      head.appendChild(tag);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'decision-meta';
+    const metaParts = [
+      d.kind,
+      `${d.segments} 段`,
+      d.hasHold ? '含停顿/冻结' : null,
+      d.nonLinear ? '非线性本地时间' : null,
+    ].filter(Boolean);
+    meta.textContent = metaParts.join(' · ');
+
+    card.append(head, meta);
+    const loss = lossyById.get(d.nodeId);
+    if (loss?.lostSemantics?.length) {
+      const lossBox = document.createElement('div');
+      lossBox.className = 'decision-loss';
+      lossBox.textContent = '丢失的可编辑语义：';
+      const ul = document.createElement('ul');
+      for (const item of loss.lostSemantics) {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ul.appendChild(li);
+      }
+      lossBox.appendChild(ul);
+      card.appendChild(lossBox);
+    }
+    wrap.appendChild(card);
+  }
 }
 
 function renderDiagnostics(reportOrDiagnostics) {
@@ -594,6 +679,21 @@ async function runComparison() {
     }
     if (token !== state.compareToken) return;
 
+    if (state.perturbNextCapture) {
+      state.perturbNextCapture = false;
+      // Paint a solid high-contrast block into the target capture so the
+      // pixel gate and anomaly marker are guaranteed to trip deterministically.
+      const data = targetData.data;
+      const bw = Math.min(120, targetData.width);
+      const bh = Math.min(80, targetData.height);
+      for (let y = 0; y < bh; y += 1) {
+        for (let x = 0; x < bw; x += 1) {
+          const i = (y * targetData.width + x) * 4;
+          data[i] = 255; data[i + 1] = 0; data[i + 2] = 0; data[i + 3] = 255;
+        }
+      }
+    }
+
     const { metrics, heatmap } = cap.compareFrames(state.project, t, targetData, ref.imageData);
     const thresholds = thresholdsFor(state.project.id, state.targetId);
     const verdict = metricsPassThresholds(metrics, thresholds);
@@ -622,16 +722,16 @@ function metricClass(value, limit, lowerBetter = true) {
 
 function renderMetrics(m, verdict, thresholds, t) {
   const cards = [
-    { label: 'MAE 平均通道差', value: m.mae.toFixed(3), sub: `阈值 ≤ ${thresholds.mae}`, cls: metricClass(m.mae, thresholds.mae) },
-    { label: 'RMSE', value: m.rmse.toFixed(3), sub: `阈值 ≤ ${thresholds.rmse}`, cls: metricClass(m.rmse, thresholds.rmse) },
-    { label: '最大通道差', value: String(m.maxChannel), sub: `阈值 ≤ ${thresholds.maxChannel}`, cls: metricClass(m.maxChannel, thresholds.maxChannel) },
-    { label: '差异像素占比', value: `${(m.diffRatio * 100).toFixed(2)}%`, sub: `阈值 ≤ ${(thresholds.diffRatio * 100).toFixed(1)}%`, cls: metricClass(m.diffRatio, thresholds.diffRatio) },
+    { label: 'MAE 平均通道差', value: m.mae.toFixed(3), sub: `阈值 ≤ ${thresholds.mae}`, cls: metricClass(m.mae, thresholds.mae), over: m.mae > thresholds.mae },
+    { label: 'RMSE', value: m.rmse.toFixed(3), sub: `阈值 ≤ ${thresholds.rmse}`, cls: metricClass(m.rmse, thresholds.rmse), over: m.rmse > thresholds.rmse },
+    { label: '最大通道差', value: String(m.maxChannel), sub: `阈值 ≤ ${thresholds.maxChannel}`, cls: metricClass(m.maxChannel, thresholds.maxChannel), over: m.maxChannel > thresholds.maxChannel },
+    { label: '差异像素占比', value: `${(m.diffRatio * 100).toFixed(2)}%`, sub: `阈值 ≤ ${(thresholds.diffRatio * 100).toFixed(1)}%`, cls: metricClass(m.diffRatio, thresholds.diffRatio), over: m.diffRatio > thresholds.diffRatio },
   ];
   const wrap = $('metricsCards');
   wrap.innerHTML = '';
   for (const c of cards) {
     const card = document.createElement('div');
-    card.className = `metric-card ${c.cls}`;
+    card.className = `metric-card ${c.cls}${c.over ? ' anomaly' : ''}`;
     const label = document.createElement('div');
     label.className = 'mc-label';
     label.textContent = c.label;
@@ -640,7 +740,7 @@ function renderMetrics(m, verdict, thresholds, t) {
     value.textContent = c.value;
     const sub = document.createElement('div');
     sub.className = 'mc-sub';
-    sub.textContent = c.sub;
+    sub.textContent = c.over ? `${c.sub} · 超阈值` : c.sub;
     card.append(label, value, sub);
     wrap.appendChild(card);
   }
@@ -651,12 +751,37 @@ function renderMetrics(m, verdict, thresholds, t) {
     ? `时刻 t=${t.toFixed(3)}s：像素验收通过（${m.diffPixels}/${m.pixels} 像素有差异，bbox=${m.bbox ? `${m.bbox.x},${m.bbox.y} ${m.bbox.width}×${m.bbox.height}` : '无'}）`
     : `时刻 t=${t.toFixed(3)}s：未通过 — ${verdict.failures.join('；')}`;
 
+  renderAnomalyBanner(m, verdict, t);
+
   $('heatMeta').textContent = [
     `尺寸 ${m.width}×${m.height}`,
     `差异像素 ${m.diffPixels} / ${m.pixels}`,
     `平均色差 ${m.meanPixelChannelDiff.toFixed(2)}/255`,
     `每通道最大 [${m.perChannelMax.join(', ')}]`,
   ].join('\n');
+}
+
+// Explicitly mark target-vs-original diff anomalies: list every metric that
+// crossed its calibrated threshold and localize the discrepancy bbox. This is
+// separate from the pass/fail banner so a near-miss edge-band anomaly stays
+// visible even when the aggregate verdict passes.
+function renderAnomalyBanner(m, verdict, t) {
+  const el = $('anomalyBanner');
+  const anomalies = [];
+  if (m.mae > verdict.thresholds.mae) anomalies.push(`MAE ${m.mae.toFixed(3)} > ${verdict.thresholds.mae}`);
+  if (m.rmse > verdict.thresholds.rmse) anomalies.push(`RMSE ${m.rmse.toFixed(3)} > ${verdict.thresholds.rmse}`);
+  if (m.maxChannel > verdict.thresholds.maxChannel) anomalies.push(`最大通道差 ${m.maxChannel} > ${verdict.thresholds.maxChannel}`);
+  if (m.diffRatio > verdict.thresholds.diffRatio) anomalies.push(`差异像素占比 ${(m.diffRatio * 100).toFixed(2)}% > ${(verdict.thresholds.diffRatio * 100).toFixed(1)}%`);
+  if (anomalies.length === 0) {
+    el.hidden = true;
+    el.textContent = '';
+    el.classList.remove('severe');
+    return;
+  }
+  el.hidden = false;
+  el.classList.toggle('severe', !verdict.pass);
+  const bbox = m.bbox ? `差异区域 bbox=(${m.bbox.x},${m.bbox.y}) ${m.bbox.width}×${m.bbox.height}px` : '无连通差异区域';
+  el.innerHTML = `<strong>目标 vs 原图形差异异常 @ t=${t.toFixed(3)}s</strong><br/>${anomalies.join('；')}<br/>${bbox}`;
 }
 
 function renderHeatmap(heat) {

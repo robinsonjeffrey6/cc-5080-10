@@ -14,9 +14,10 @@ import {
   parsePathD, pathSignature, serializeCommands, interpolatePathD, pathPoints,
   pathToLottieShape, parseColor, colorToUnit, rgbaString,
 } from '../src/core/path.js';
-import { evalScene, evalTransform, evalTrack } from '../src/core/eval.js';
+import { evalScene, evalTransform, evalTrack, evalSubtree } from '../src/core/eval.js';
 import { validateProject } from '../src/core/model.js';
 import { PROJECTS } from '../src/core/projects.js';
+import { evalTimeRemap } from '../src/core/math.js';
 
 const approx = (actual, expected, eps = 1e-9) => {
   assert.ok(Math.abs(actual - expected) <= eps, `expected ${actual} ≈ ${expected} (±${eps})`);
@@ -345,5 +346,233 @@ describe('project validation against the delivered samples', () => {
     unknownEffect.layers.find((l) => l.id === 'duotoneCard').effects = [{ type: 'blur' }];
     const effectResult = validateProject(unknownEffect);
     assert.ok(effectResult.errors.some((d) => d.code === 'MODEL_UNKNOWN_EFFECT' && d.loc.nodeId === 'duotoneCard'));
+  });
+});
+
+describe('time remap reference evaluator', () => {
+  const remap = {
+    keyframes: [
+      { t: 0, v: 0, ease: 'linear' },
+      { t: 1, v: 0.5, ease: 'hold' },
+      { t: 2, v: 0.5, ease: 'linear' },
+      { t: 3, v: 2.5 },
+    ],
+  };
+
+  test('clamps outside the authored range', () => {
+    approx(evalTimeRemap(null, 1.2), 1.2);
+    approx(evalTimeRemap({ keyframes: [] }, 1.2), 1.2);
+    approx(evalTimeRemap(remap, -4), 0);
+    approx(evalTimeRemap(remap, 9), 2.5);
+  });
+
+  test('single keyframe freezes local time', () => {
+    const frozen = { keyframes: [{ t: 0, v: 0.7 }] };
+    approx(evalTimeRemap(frozen, 0), 0.7);
+    approx(evalTimeRemap(frozen, 2.3), 0.7);
+  });
+
+  test('linear segments map wall to local time', () => {
+    approx(evalTimeRemap(remap, 0.5), 0.25); // half-speed ramp
+    approx(evalTimeRemap(remap, 2.5), 1.5); // catch-up segment
+    approx(evalTimeRemap(remap, 3), 2.5);
+  });
+
+  test('hold ease freezes local time across the plateau', () => {
+    // Whole [1,2] window must read the frozen value, including its interior.
+    approx(evalTimeRemap(remap, 1), 0.5);
+    approx(evalTimeRemap(remap, 1.4), 0.5);
+    approx(evalTimeRemap(remap, 1.999), 0.5);
+    approx(evalTimeRemap(remap, 2), 0.5);
+  });
+
+  test('eased non-hold segments run through the same ease solver', () => {
+    const eased = { keyframes: [{ t: 0, v: 0, ease: 'ease-in' }, { t: 1, v: 10 }] };
+    const direct = resolveEase('ease-in')(0.5) * 10;
+    approx(evalTimeRemap(eased, 0.5), direct);
+  });
+});
+
+describe('evalScene local-time threading under timeRemap', () => {
+  function remapProject(remap) {
+    return {
+      format: 'motion-exchange', version: 1, id: 'unit-remap', name: 'remap',
+      width: 320, height: 240, fps: 60, duration: 4, background: '#000000', colorSpace: 'sRGB',
+      checkFrames: [0, 60],
+      layers: [
+        {
+          id: 'owner', kind: 'group', timeRemap: remap,
+          transform: {
+            position: { keyframes: [{ t: 0, v: { x: 10, y: 0 }, ease: 'linear' }, { t: 4, v: { x: 50, y: 0 } }] },
+          },
+          children: [
+            {
+              id: 'child', kind: 'shape', shape: 'ellipse', cx: 0, cy: 0, rx: 5, ry: 5, fill: '#ffffff',
+              transform: {
+                position: { keyframes: [{ t: 0, v: { x: 0, y: 0 }, ease: 'linear' }, { t: 2, v: { x: 200, y: 0 } }] },
+              },
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  test("owner's own transform stays on wall time while the child uses remapped local time", () => {
+    const project = remapProject({
+      keyframes: [
+        { t: 0, v: 0, ease: 'linear' },
+        { t: 2, v: 1, ease: 'hold' },
+        { t: 4, v: 1 },
+      ],
+    });
+    const at = (t, id) => evalScene(project, t).find((r) => r.node.id === id);
+
+    // At wall t=2: owner is halfway on its own 0..4 track -> x=30 (wall time).
+    approx(at(2, 'owner').transform.position.x, 30);
+    approx(at(2, 'owner').localT, 2);
+    // Child local time is frozen at 1s: its track at local 1s gives x=100.
+    approx(at(2, 'child').localT, 1);
+    approx(at(2, 'child').transform.position.x, 100);
+
+    // Every wall time inside the hold plateau gives the child the same value.
+    approx(at(2.5, 'child').transform.position.x, 100);
+    approx(at(3.5, 'child').transform.position.x, 100);
+    // While the owner keeps moving on wall time.
+    assert.ok(at(2.5, 'owner').transform.position.x !== at(3.5, 'owner').transform.position.x);
+  });
+
+  test('nested remaps compose outer-to-inner', () => {
+    const project = {
+      format: 'motion-exchange', version: 1, id: 'unit-nested-remap', name: 'nested remap',
+      width: 320, height: 240, fps: 60, duration: 4, background: '#000000', colorSpace: 'sRGB',
+      checkFrames: [0],
+      layers: [
+        {
+          id: 'outer', kind: 'group',
+          timeRemap: { keyframes: [{ t: 0, v: 0, ease: 'linear' }, { t: 4, v: 2 }] }, // halve
+          children: [
+            {
+              id: 'inner', kind: 'group',
+              timeRemap: { keyframes: [{ t: 0, v: 0, ease: 'linear' }, { t: 2, v: 2 }] }, // double over its local range
+              children: [
+                { id: 'leaf', kind: 'shape', shape: 'ellipse', cx: 0, cy: 0, rx: 4, ry: 4, fill: '#fff', transform: {} },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const leaf = evalScene(project, 3).find((r) => r.node.id === 'leaf');
+    // outer: 3 -> 1.5; inner evaluated at local 1.5 -> 1.5 (its 0..2 local span doubles).
+    approx(leaf.localT, 1.5, 1e-12);
+  });
+
+  test('evalSubtree honors ancestor remaps and freezes the subtree on the plateau', () => {
+    const shipped = structuredClone(PROJECTS.find((p) => p.id === 'time-remap-nested'));
+    const frozenA = evalSubtree(shipped, 'warpSpinner', 72 / 60); // inside hold (wall 60..120)
+    const frozenB = evalSubtree(shipped, 'warpSpinner', 108 / 60);
+    const satA = frozenA.records.find((r) => r.node.id === 'warpSatellite');
+    const satB = frozenB.records.find((r) => r.node.id === 'warpSatellite');
+    // Local time is pinned at 0.5s across the plateau, so every subtree-local
+    // matrix matches even though the remap owner itself moves on wall time.
+    approx(frozenA.records[0].localT, 0.5);
+    approx(frozenB.records[0].localT, 0.5);
+    for (const key of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      approx(satA.localMat[key], satB.localMat[key], 1e-10);
+    }
+  });
+});
+
+describe('timeRemap model validation', () => {
+  const base = () => structuredClone(PROJECTS.find((p) => p.id === 'time-remap-nested'));
+
+  test('shipped remap sample has no validation errors', () => {
+    const result = validateProject(base());
+    assert.deepEqual(result.errors, []);
+  });
+
+  test('rejects malformed shape, out-of-range v and non-monotonic t', () => {
+    const badShape = base();
+    badShape.layers.find((l) => l.id === 'warpRoot').timeRemap = { nope: [] };
+    assert.ok(validateProject(badShape).errors.some((d) => d.code === 'MODEL_BAD_TIME_REMAP'));
+
+    const badValue = base();
+    badValue.layers.find((l) => l.id === 'warpRoot').timeRemap.keyframes[2].v = 99;
+    assert.ok(validateProject(badValue).errors.some((d) => d.code === 'MODEL_REMAP_VALUE_RANGE'));
+
+    const nonMono = base();
+    nonMono.layers.find((l) => l.id === 'warpRoot').timeRemap.keyframes[3].t = 0.1;
+    assert.ok(validateProject(nonMono).errors.some((d) => d.code === 'MODEL_TIME_NOT_MONOTONIC'));
+
+    const empty = base();
+    empty.layers.find((l) => l.id === 'warpRoot').timeRemap = { keyframes: [] };
+    assert.ok(validateProject(empty).errors.some((d) => d.code === 'MODEL_EMPTY_TRACK'));
+  });
+});
+
+describe('parent duration change preserves the chosen remap expression', () => {
+  // Re-time the wall axis of a remap project (simulating an import that changes
+  // the parent duration), then verify with actual positions spanning the
+  // freeze and with tangent directions that the expression still holds.
+  function rescaleWallAxis(project, factor) {
+    const next = structuredClone(project);
+    next.duration = project.duration * factor;
+    const rescaleTrack = (track) => {
+      if (!track || !Array.isArray(track.keyframes)) return;
+      for (const kf of track.keyframes) kf.t *= factor;
+    };
+    for (const layer of next.layers) {
+      const tr = layer.transform || {};
+      for (const k of ['position', 'anchor', 'scale', 'rotation', 'opacity']) rescaleTrack(tr[k]);
+      if (layer.timeRemap) {
+        // Local-time VALUES stay anchored to the unchanged child animation;
+        // only the wall (t) axis stretches with the new parent duration.
+        for (const kf of layer.timeRemap.keyframes) kf.t *= factor;
+      }
+    }
+    return next;
+  }
+
+  test('positions across the pause stay frozen and resume tangent points forward', () => {
+    const project = structuredClone(PROJECTS.find((p) => p.id === 'time-remap-nested'));
+    const stretched = rescaleWallAxis(project, 1.5);
+    assert.deepEqual(validateProject(stretched).errors, []);
+
+    const remap = stretched.layers.find((l) => l.id === 'warpRoot').timeRemap;
+    // The hold plateau now spans wall frames 90..180 (times 1.5s..3s).
+    const holdStart = remap.keyframes[1].t;
+    const holdEnd = remap.keyframes[2].t;
+    approx(holdStart, 1.5);
+    approx(holdEnd, 3);
+    approx(evalTimeRemap(remap, 2.0), 0.5);
+    approx(evalTimeRemap(remap, 2.9), 0.5);
+
+    const satelliteAt = (t) => evalScene(stretched, t)
+      .find((r) => r.node.id === 'warpSatellite');
+    const inHoldA = satelliteAt(1.8);
+    const inHoldB = satelliteAt(2.7);
+    // Subtree-local transforms freeze; the owner's own wall-time transform is
+    // excluded from this comparison by design.
+    for (const key of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      approx(inHoldA.localMat[key], inHoldB.localMat[key], 1e-10);
+    }
+
+    // Tangent direction: finite differences of the satellite's LOCAL position.
+    // Inside the freeze the velocity must be zero; after the plateau it must
+    // point along the resumed local orbit (non-zero, finite displacement).
+    const eps = 1 / 60;
+    const pos = (rec) => ({ x: rec.localMat.e, y: rec.localMat.f });
+    const frozenMid = pos(satelliteAt(2.2));
+    const frozenNext = pos(satelliteAt(2.2 + eps));
+    approx(frozenNext.x - frozenMid.x, 0, 1e-9);
+    approx(frozenNext.y - frozenMid.y, 0, 1e-9);
+
+    const resumeA = pos(satelliteAt(holdEnd + eps));
+    const resumeB = pos(satelliteAt(holdEnd + 2 * eps));
+    const dx = resumeB.x - resumeA.x;
+    const dy = resumeB.y - resumeA.y;
+    assert.ok(Math.hypot(dx, dy) > 1e-6, 'resumed motion must have a non-zero tangent');
+    assert.ok(Number.isFinite(dx) && Number.isFinite(dy));
   });
 });

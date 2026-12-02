@@ -5,7 +5,7 @@
 // keySplines 1:1; path morphs animate the `d` attribute; duotone compiles
 // to a native feColorMatrix + feComponentTransfer filter.
 
-import { EASE_PRESETS } from '../core/math.js';
+import { EASE_PRESETS, evalTimeRemap } from '../core/math.js';
 import { parseColor } from '../core/path.js';
 import { evalTrack, evalNodeGeometry } from '../core/eval.js';
 
@@ -119,12 +119,41 @@ function denseSmilSlots(track, duration, fps, formatValue, denseSampler) {
 }
 
 // Build an <animate> or <animateTransform> element for a keyframed track.
+// When remapSampler is provided the node lives under a timeRemap subtree:
+// SMIL has no per-group time warp, so the track is always emitted as a dense
+// frame-grid linear slot sequence evaluated at the remapped local time.
 function animationElement({
   tag, attributeName, type, track, duration, formatValue, fps = 60, denseSampler = null,
+  remapSampler = null,
 }) {
   if (!track || !Array.isArray(track.keyframes)) return null;
   const kfs = track.keyframes;
   if (kfs.length === 1) return null; // caller applies the constant statically
+
+  if (remapSampler) {
+    const frameCount = Math.max(1, Math.round(duration * fps));
+    const times = [];
+    const values = [];
+    for (let f = 0; f <= frameCount; f += 1) {
+      const wallT = f / fps;
+      const localT = remapSampler.localTimeAt(wallT);
+      const v = denseSampler ? denseSampler(localT) : evalTrack(track, localT, kfs[0].v);
+      times.push(wallT);
+      values.push(formatValue(v));
+    }
+    const attrs = [
+      `dur="${round4(duration)}s"`,
+      'calcMode="linear"',
+      `keyTimes="${keyTimesAttr(times, duration)}"`,
+      'fill="freeze"',
+    ].join(' ');
+    const valueAttr = values.join(';');
+    if (tag === 'animateTransform') {
+      return `<animateTransform attributeName="transform" type="${type}" values="${escapeXml(valueAttr)}" ${attrs}/>`;
+    }
+    return `<animate attributeName="${attributeName}" values="${escapeXml(valueAttr)}" ${attrs}/>`;
+  }
+
   const slots = smilSlots(track, duration, formatValue);
   if (slots.values.length < 2) return null;
 
@@ -188,7 +217,7 @@ function duotoneFilterDef(node) {
     + '</feComponentTransfer></filter>';
 }
 
-function shapeGeometry(node, project) {
+function shapeGeometry(node, project, remapSampler = null, sampleFps = project.fps) {
   const common = [];
   if (node.fill) common.push(`fill="${node.fill}"`);
   else common.push('fill="none"');
@@ -225,16 +254,28 @@ function shapeGeometry(node, project) {
     attributeName: 'd',
     track: pathTrack,
     duration: project.duration,
-    fps: project.fps,
+    fps: sampleFps,
     formatValue: (d) => d,
     denseSampler: (t) => evalNodeGeometry(node, t).d,
+    remapSampler,
   });
   return `<path d="${escapeXml(firstD)}" ${paint}>${anim || ''}</path>`;
 }
 
-function renderNode(node, project, defs) {
+function renderNode(node, project, defs, remapOwners = [], sampleFps = project.fps) {
   const tr = node.transform || {};
   const duration = project.duration;
+
+  // A node under (at least one) ancestor timeRemap gets a sampler that maps
+  // wall time to its local time by composing every ancestor remap. The node
+  // that *owns* a remap keeps native curves for its own transform; only its
+  // descendants are sampled (matching evalScene semantics).
+  const remapSampler = remapOwners.length === 0 ? null : {
+    localTimeAt: (wallT) => remapOwners.reduce(
+      (t, owner) => evalTimeRemap(owner.timeRemap, t),
+      wallT,
+    ),
+  };
 
   const hasDuotone = (node.effects || []).some((e) => e.type === 'duotone');
   if (hasDuotone) defs.push(duotoneFilterDef(node));
@@ -250,24 +291,24 @@ function renderNode(node, project, defs) {
   const opacityConst = staticTransform(tr.opacity, 1);
 
   const posAnim = animationElement({
-    tag: 'animateTransform', type: 'translate', track: tr.position, duration, fps: project.fps,
-    formatValue: (v) => `${round4(v.x)} ${round4(v.y)}`,
+    tag: 'animateTransform', type: 'translate', track: tr.position, duration, fps: sampleFps,
+    formatValue: (v) => `${round4(v.x)} ${round4(v.y)}`, remapSampler,
   });
   const rotAnim = animationElement({
-    tag: 'animateTransform', type: 'rotate', track: tr.rotation, duration, fps: project.fps,
-    formatValue: (v) => round4(v),
+    tag: 'animateTransform', type: 'rotate', track: tr.rotation, duration, fps: sampleFps,
+    formatValue: (v) => round4(v), remapSampler,
   });
   const scaleAnim = animationElement({
-    tag: 'animateTransform', type: 'scale', track: tr.scale, duration, fps: project.fps,
-    formatValue: (v) => `${round4(v.x)} ${round4(v.y)}`,
+    tag: 'animateTransform', type: 'scale', track: tr.scale, duration, fps: sampleFps,
+    formatValue: (v) => `${round4(v.x)} ${round4(v.y)}`, remapSampler,
   });
   const anchorAnim = animationElement({
-    tag: 'animateTransform', type: 'translate', track: tr.anchor, duration, fps: project.fps,
-    formatValue: (v) => `${round4(-v.x)} ${round4(-v.y)}`,
+    tag: 'animateTransform', type: 'translate', track: tr.anchor, duration, fps: sampleFps,
+    formatValue: (v) => `${round4(-v.x)} ${round4(-v.y)}`, remapSampler,
   });
   const opacityAnim = animationElement({
-    tag: 'animate', attributeName: 'opacity', track: tr.opacity, duration, fps: project.fps,
-    formatValue: (v) => round4(v),
+    tag: 'animate', attributeName: 'opacity', track: tr.opacity, duration, fps: sampleFps,
+    formatValue: (v) => round4(v), remapSampler,
   });
 
   const posAttr = posAnim ? '' : ` transform="translate(${vec3(posConst)})"`;
@@ -291,8 +332,15 @@ function renderNode(node, project, defs) {
   }
   if (hasDuotone) hookProps.push(`filter="url(#mx-filter-${node.id})"`);
 
-  const children = (node.children || []).map((c) => renderNode(c, project, defs)).join('\n        ');
-  const selfGeometry = node.kind === 'shape' ? shapeGeometry(node, project) : '';
+  const nextRemapOwners = node.timeRemap
+    && Array.isArray(node.timeRemap.keyframes)
+    && node.timeRemap.keyframes.length > 1
+    ? [...remapOwners, node]
+    : remapOwners;
+  const children = (node.children || [])
+    .map((c) => renderNode(c, project, defs, nextRemapOwners, sampleFps))
+    .join('\n        ');
+  const selfGeometry = node.kind === 'shape' ? shapeGeometry(node, project, remapSampler, sampleFps) : '';
   const content = [selfGeometry, children].filter(Boolean).join('\n        ');
 
   return [
@@ -315,10 +363,11 @@ function renderNode(node, project, defs) {
   ].join('\n');
 }
 
-export function compileSvg(project) {
+export function compileSvg(project, options = {}) {
+  const sampleFps = options.sampleFps || project.fps;
   const defs = [];
   const layers = (project.layers || [])
-    .map((n) => renderNode(n, project, defs))
+    .map((n) => renderNode(n, project, defs, [], sampleFps))
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>

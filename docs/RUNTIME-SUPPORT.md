@@ -7,10 +7,11 @@
 
 配套的机器可读证据：
 
-- [`docs/runtime-support.json`](./runtime-support.json) —— 最近一次 `npm run test:runtime` 生成的完整逐时刻数据（8 用例 × 70 时刻的全部指标与属性行）；
-- `test/reports/runtime-report.json` —— 同次运行的驱动信息（Node、Chromium 可执行路径、UA、启动参数、24 张工件路径、页面错误）；
-- `test/reports/gui-smoke-report.json` —— 真实工作台 14 条记录；
-- `test/reports/mutation-check.json` —— 变异闸门证据。
+- [`docs/runtime-support.json`](./runtime-support.json) —— 最近一次 `npm run test:runtime` 生成的完整逐时刻数据（10 用例 × 92 时刻的全部指标与属性行）；
+- `test/reports/runtime-report.json` —— 同次运行的驱动信息（Node、Chromium 可执行路径、UA、启动参数、30 张工件路径、页面错误）；
+- `test/reports/gui-smoke-report.json` —— 真实工作台 20 条记录；
+- `test/reports/mutation-check.json` —— 变异闸门证据；
+- `test/reports/decision-experiment.json` / `.md` —— 输出决策（原生曲线 vs 采样/光栅烘焙）的真实播放器偏差与体积证据。
 
 > `test/reports/` 与 `dist/`、`.runtime/` 都在 `.gitignore` 中；它们由下面的命令重新生成。仓库自带的 `docs/runtime-support.json` 是最后一次绿色运行的快照。
 
@@ -47,11 +48,12 @@ MX_CHROME_BIN=/path/to/chromium npm run test:runtime
 ```bash
 npm install
 npm run setup:runtime          # 可选；若 .runtime 已由环境提供则跳过
-npm test                       # 67/67 Node 契约/编译/烘焙/CLI 测试
-npm run test:runtime           # 8 用例真实运行时验收 → 重写两份报告 + 24 张 PNG + docs/runtime-support.json
-npm run test:gui               # 14/14 真实工作台冒烟 → gui-smoke-report.json + 2 张截图
+npm test                       # 83/83 Node 契约/编译/烘焙/CLI 测试
+npm run test:runtime           # 10 用例真实运行时验收 → 重写两份报告 + 30 张 PNG + docs/runtime-support.json
+npm run test:gui               # 20/20 真实工作台冒烟 → gui-smoke-report.json + 2 张截图
 npm run test:mutations         # 5 Node 拒绝路径 + 9 变异检出 → mutation-check.json
-npm run build:assets            # 重新生成 dist/（8 资产 + manifest + 8 报告）
+npm run experiment:decision    # 真实播放器复算两条输出路径的偏差/体积 → decision-experiment.json/.md
+npm run build:assets            # 重新生成 dist/（10 资产 + manifest + 10 报告）
 ```
 
 `npm run test:all` 顺序执行前三个（Node 单测 → 运行时验收 → GUI 冒烟）；最近一次合并日志 `test/reports/test-all.log` 末尾为 `TESTALL_EXIT=0`。变异套件不在 `test:all` 内，需单独运行（它自带服务器与浏览器驱动）。
@@ -60,13 +62,13 @@ npm run build:assets            # 重新生成 dist/（8 资产 + manifest + 8 �
 
 ### 验收 harness 如何确保证据来自真实运行时
 
-`test/runtime.acceptance.js` 启动 `src/server.js`（`MX_PORT=0` 或 `MX_PORT` 指定端口，仅 127.0.0.1），用锁定 Chromium 打开 `test/harness.html`（固定 960×600 的 `#stage-host`），等待 `window.__MX_RUN__` 完成全部 8 个用例。每个用例：
+`test/runtime.acceptance.js` 启动 `src/server.js`（`MX_PORT=0` 或 `MX_PORT` 指定端口，仅 127.0.0.1），用锁定 Chromium 打开 `test/harness.html`（固定 960×600 的 `#stage-host`），等待 `window.__MX_RUN__` 完成全部 10 个用例。每个用例：
 
 - **参考帧**：同构内部 Canvas2D 渲染器 `captureReferenceFrame`（仅作参考侧）；
 - **Lottie**：页面内 `import` 编译流水线产出文档 → `lottie.loadAnimation`（`/vendor/lottie.js`，5.12.2，SVG renderer）→ 每个检查帧 `goToAndStop(round(t*60),true)` + 双 rAF → 序列化真实 SVG → 光栅化为 ImageData；属性从 `anim.renderer.elements` 的 `finalTransform` 模型读回并复合祖先链；
 - **SVG**：编译串的时间偏移副本（注入 `begin="-t s"`）经 Blink 原生 SMIL 求值后 `<img>` 光栅化；属性从 live 注入 SVG 的 `getCTM()`（经根 CTM 归一化）与 computed opacity 读回；
 - 每时刻计算 `pixelMetrics` + `buildPropertyRows`，应用 `thresholdsFor(project,target)` 与 `<=tol` 属性判定；
-- 每用例在 `t=0` 由 `__MX_CAPTURE_ARTIFACTS__(key,0)` 落盘 `*.ref.png / *.target.png / *.heat.png`（共 **24 张**，已核对目录计数）。
+- 每用例在 `t=0` 由 `__MX_CAPTURE_ARTIFACTS__(key,0)` 落盘 `*.ref.png / *.target.png / *.heat.png`（共 **30 张**，10 用例 × 3，已核对目录计数）。
 
 ---
 
@@ -89,6 +91,7 @@ npm run build:assets            # 重新生成 dist/（8 资产 + manifest + 8 �
 | 路径动画 | 同顶点/手柄结构的 path 关键帧 → 关键帧 `sh.k`；8/10 个检查时刻真实 morph |
 | 混合模式 | 形状层 `bm` 映射 normal/multiply/screen/overlay/darken/lighten；**group 非普通 blend 的 `ty:3` 空层不绘制 → 触发最小子树烘焙**（`CAP_BAKE_PLANNED`） |
 | Duotone | Lottie 子集无原生 duotone 效果 → **最小子树 60fps PNG 序列烘焙**：每帧一个 `assets[]` data-URI（`e:1`）+ 一个 `ty:2` 层（`ln=mx-bake-<root>-<j>`，`ip:j,op:j+1`），放置 `p=[cropCenter]`、`a=[halfSize]`；`bake:false` 时 `CAP_BAKE_DISABLED` 错误拒绝导出 |
+| 时间重映射 | 无原生墙→本地时间曲线 → 重映射**子树**在 `sampleFps`（默认 60）网格上矢量采样烘焙（`CAP_REMAP_VECTOR_SAMPLED`），拥有者自身变换保留原生曲线；子树另带 duotone/非常态混合或显式 `vectorBake:false` 时退到 PNG 序列（`CAP_REMAP_RASTER_BAKED`）；无法无损回导节点写入 `lossyRoundTrip` |
 | 嵌入资产 | 仅烘焙 PNG（data URI）；普通矢量资产无外部文件依赖 |
 
 ### 3.2 独立动画 SVG（Blink 原生 SMIL + SVG2）
@@ -104,21 +107,22 @@ npm run build:assets            # 重新生成 dist/（8 资产 + manifest + 8 �
 | 描边 | presentation `stroke / stroke-width / stroke-linecap / stroke-linejoin` |
 | 混合模式 | 钩子组 `style="mix-blend-mode:<mode>"`（六种） |
 | Duotone | **原生滤镜** `#mx-filter-duotoneCard`：`feColorMatrix` Rec.601 亮度三行 + `feComponentTransfer` 双端点线性斜坡（系数见 CONVENTIONS §4）；诊断为 `CAP_NATIVE_FILTER` info + map `svg-filter:duotone`，不烘焙 |
+| 时间重映射 | SMIL 无法对一棵子树改时间轴 → 重映射**子树**在 `sampleFps` 网格上稠密矢量槽采样（重映射后代强制走 `remapSampler`，`CAP_REMAP_VECTOR_SAMPLED`）；合法 spline 的拥有者自身仍保留原生 `keySplines`；节点写入 `lossyRoundTrip`，几何/填充/描边保持矢量可编辑 |
 | 播放依赖 | 无任何脚本/库；文件可直接由现代浏览器打开，SMIL 由 Blink/WebKit/Gecko 原生实现；验收与 GUI 读回均在锁定 Chromium 中完成 |
 
 ---
 
-## 4. 最近一次最终代码的验收结果（2026-12-02 00:56 UTC）
+## 4. 最近一次最终代码的验收结果（2026-12-02 UTC）
 
 `runtime-report.json.summary`：
 
 ```json
-{ "totalCases": 8, "passedCases": 8, "totalMoments": 70,
-  "passedMoments": 70, "totalPropertyRows": 5670,
+{ "totalCases": 10, "passedCases": 10, "totalMoments": 92,
+  "passedMoments": 92, "totalPropertyRows": 7518,
   "failedPropertyRows": 0, "casesWithErrors": 0 }
 ```
 
-即 **4 样例 × 2 目标 = 8 用例；70 个任意检查时刻；5670 个属性分量行（世界矩阵六分量 + 透明度链/节点透明度 + 烘焙放置）全部通过；浏览器 console/page 错误为 0**。
+即 **5 样例 × 2 目标 = 10 用例；92 个任意检查时刻；7518 个属性分量行（世界矩阵六分量 + 透明度链/节点透明度 + 烘焙放置）全部通过；浏览器 console/page 错误为 0**。
 
 下表的“最大包络”是该用例全部检查时刻中最差值（由 `docs/runtime-support.json` 逐时刻数据汇总）；“闸门阈值”是 `src/core/thresholds.js` 对该 `project:target` 的覆盖值（四项均严格 `>` 判负）。
 
@@ -132,29 +136,32 @@ npm run build:assets            # 重新生成 dist/（8 资产 + manifest + 8 �
 | path-morph : svg | 同上 | 10 | 280/280 | 0.0865 | 0.589 | 52 | 12.61% | 0.3 / 1.5 / 80 / 16% |
 | effect-bake : lottie | 0,11,37,68,103,141,178 | 7 | 189/189 | 0.0042 | 0.132 | 52 | 1.11% | 0.02 / 0.6 / 80 / 3% |
 | effect-bake : svg | 同上 | 7 | 441/441 | 0.1203 | 1.001 | 72 | 13.90% | 0.3 / 2 / 100 / 16% |
+| time-remap-nested : lottie | 0,24,48,72,90,108,132,156,180,210,239 | 11 | 924/924 | 0.3060 | 5.237 | 127 | 1.72% | 0.6 / 8 / 140 / 2.5% |
+| time-remap-nested : svg | 同上 | 11 | 924/924 | 0.0295 | 0.471 | 35 | 1.29% | 0.08 / 1 / 45 / 2% |
 
 读法（为什么差异占比高仍判通过）：
 
-- **映射正确性由属性行独立保证**：矩阵六分量在全部 70 时刻的偏差 ≤ 0.02（烘焙放置 ≤ 0.5），透明度 ≤ 0.015。任何时间/锚点/变换序/层级映射错误都会先在属性闸门爆炸，而不是靠像素阈值放过。
+- **映射正确性由属性行独立保证**：矩阵六分量在全部 92 时刻的偏差 ≤ 0.02（烘焙放置 ≤ 0.5），透明度 ≤ 0.015。任何时间/锚点/变换序/层级/时间重映射错误都会先在属性闸门爆炸，而不是靠像素阈值放过。
 - 像素残差主要是**跨光栅器的系统性边差**：Canvas2D 与 Blink-SVG/lottie-SVG 对描边 AA、0.94 alpha 合成取整、duotone 滤镜边缘覆盖的实现不同。path-morph 与 effect-bake:svg 的差异像素占比约 12–14%，但这些像素的通道差通常只有 1–2 级（path-morph:lottie 内部 `perChannelMax=[126,93,14,0]`，最大差集中在 5px 描边带），所以 MAE/RMSE 极低；阈值按锁定运行时的实测包络校准且余量很小（变异测试证明篡改会越界）。
 - SVG 目标整体比 Lottie 更贴近 Canvas2D 参考（同一 Blink 家族的几何/AA 管线），nested/nonlinear 的 SVG MAE 分别低至 0.0095 / 0.0007。
 
 ### GUI 与变异证据（同一最终代码）
 
-- `npm run test:gui` → `gui-smoke-report.json`：`passed:true`，**14/14 步骤**，`pageErrors:[]`、`consoleErrors:[]`；覆盖版本徽章、四样例×两目标列表、落地自动导出、四指标卡与通过横幅、零失败属性行、effect-bake/lottie 的**浏览器内 180 帧烘焙**、烘焙卡与 `CAP_BAKE_PLANNED`（root=duotoneCard、180 帧）、下载启用、`t=11/60` 奇数帧、effect-bake/svg 的精确滤镜 DOM 与 `CAP_NATIVE_FILTER`、非法 JSON 的可见错误横幅与截图。截图：`test/reports/gui-smoke.png`、`gui-smoke-json-error.png`。
+- `npm run test:gui` → `gui-smoke-report.json`：`passed:true`，**20/20 步骤**，`pageErrors:[]`、`consoleErrors:[]`；覆盖版本徽章、五样例×两目标列表、落地自动导出、四指标卡与通过横幅、零失败属性行、effect-bake/lottie 的**浏览器内 180 帧烘焙**、烘焙卡与 `CAP_BAKE_PLANNED`（root=duotoneCard、180 帧）、下载启用、`t=11/60` 奇数帧、effect-bake/svg 的精确滤镜 DOM 与 `CAP_NATIVE_FILTER`、time-remap-nested 的运行状态灯（running→ok）、输出决策面板（warpRoot 矢量烘焙 + 不可无损回导标签 + 3 项丢失语义）、停顿帧 t=1.5 无异常、lottie 矢量烘焙无 PNG，以及一次确定性注入目标捕获触发的**差异异常横幅**与描边指标卡、非法 JSON 的可见错误横幅与截图。截图：`test/reports/gui-smoke.png`、`gui-smoke-json-error.png`。
 - `npm run test:mutations` → `mutation-check.json`：`summary.passed:true`，**5/5 Node 拒绝路径检查、9/9 植入变异全部检出、baselineFailures:[]、undetectedMutations:[]、pageErrors:0`。变异包括矩阵分量篡改、时间寻址偏移、颜色通道、路径关键帧、阈值放宽等；这证明双闸门不是“永远绿色”的摆设。
-- `npm test` → **67/67**：含仿射约定与锚点性质、y-down 顺时针符号、缓动求解与 back-out 过冲、时间/帧映射、路径解析与 morph 签名、颜色全精度、模型校验定位、Lottie/SVG 编译契约（含 181/193 槽、duotone 矩阵常量、烘焙放置数学）、真实 Node PNG 烘焙与 CLI 端到端（含 `--no-bake` 退出码 1）。
+- `npm test` → **83/83**：含仿射约定与锚点性质、y-down 顺时针符号、缓动求解与 back-out 过冲、时间/帧映射、**父级时长变更后的时间重映射表达**、路径解析与 morph 签名、颜色全精度、模型校验定位、Lottie/SVG 编译契约（含 181/193 槽、duotone 矩阵常量、烘焙放置数学、重映射采样网格）、真实 Node PNG 烘焙与 CLI 端到端（含 `--no-bake` 退出码 1、`--sample-fps` / `--raster-bake`）。
+- `npm run experiment:decision` → `decision-experiment.json/.md`：在真实 lottie-web/SMIL 里对 `time-remap-nested` 复算 8 条策略（lottie 矢量 60/30/15、lottie 光栅 60/30/15、svg 原生 60、svg 矢量 30/15）的 on-grid/off-grid 像素偏差与产物体积；取舍结论与待验假设见 [`DECISION-PROTOTYPE.md`](./DECISION-PROTOTYPE.md)。
 
 ---
 
 ## 5. 交付资产与证据工件清单
 
-`npm run build:assets` 生成 `dist/`（当前快照由 2026-12-02T00:54Z 的构建产生，`dist/assets/manifest.json` 记录每条目的字节/诊断/烘焙摘要）：
+`npm run build:assets` 生成 `dist/`（当前快照由最近一次构建产生，`dist/assets/manifest.json` 记录每条目的字节/诊断/烘焙摘要）：
 
-- 8 个可打开资产：4 项目 × 2 目标（`effect-bake.lottie.json` = 4,127,088 B，含 180 个 data-URI PNG；`path-morph.svg` 79,913 B 含 193 槽稠密 morph；`effect-bake.svg` 9,390 B 含 duotone 滤镜）；
-- 8 份 `dist/reports/<projectId>.<target>.report.json`（诊断、bakePlan、crop、pngBytes、运行时版本）；
-- `test/reports/artifacts/` 24 张 PNG：每个用例 t=0 的 `ref / target / heat` 三件套，可直接用图片查看器核对差异热图；
-- 报告与日志：`runtime-report.json`、`runtime.log`、`gui-smoke-report.json`、`gui-smoke.log`、`mutation-check.json`、`mutation-check.stdout.log`、`test-all.log`。
+- 10 个可打开资产：5 项目 × 2 目标（`effect-bake.lottie.json` = 4,127,088 B，含 180 个 data-URI PNG；`path-morph.svg` 79,913 B 含 193 槽稠密 morph；`effect-bake.svg` 9,390 B 含 duotone 滤镜；`time-remap-nested.svg` 123,610 B 重映射子树 60fps 矢量槽；`time-remap-nested.lottie.json` 282,816 B 矢量采样烘焙、无 PNG）；
+- 10 份 `dist/reports/<projectId>.<target>.report.json`（诊断、bakePlan、expressionDecisions、lossyRoundTrip、crop、pngBytes、运行时版本）；
+- `test/reports/artifacts/` 30 张 PNG：每个用例 t=0 的 `ref / target / heat` 三件套，可直接用图片查看器核对差异热图；
+- 报告与日志：`runtime-report.json`、`runtime.log`、`gui-smoke-report.json`、`gui-smoke.log`、`mutation-check.json`、`mutation-check.stdout.log`、`decision-experiment.json`、`decision-experiment.md`、`test-all.log`。
 
 ## 6. 复现与校准的边界说明
 

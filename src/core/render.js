@@ -5,7 +5,7 @@
 // SMIL engine in acceptance tests.
 
 import {
-  identity, multiply, nodeMatrix, translation, clamp,
+  identity, multiply, nodeMatrix, translation, clamp, evalTimeRemap,
 } from './math.js';
 import { evalTransform, evalNodeGeometry, evalSubtree } from './eval.js';
 import { parsePathD, parseColor } from './path.js';
@@ -57,7 +57,7 @@ function tracePath(ctx, d) {
   }
 }
 
-function drawSelf(node, t, ctx) {
+function drawSelf(node, localT, ctx) {
   if (node.kind !== 'shape') return;
   ctx.lineJoin = node.strokeLinejoin || 'round';
   ctx.lineCap = node.strokeLinecap || 'round';
@@ -69,7 +69,7 @@ function drawSelf(node, t, ctx) {
       ctx.beginPath();
       ctx.ellipse(node.cx, node.cy, node.rx, node.ry, 0, 0, Math.PI * 2);
     } else if (node.shape === 'path') {
-      const geo = evalNodeGeometry(node, t);
+      const geo = evalNodeGeometry(node, localT);
       tracePath(ctx, geo.d);
     }
   };
@@ -105,6 +105,9 @@ function applyDuotone(imageData, effect) {
 }
 
 function drawNodePlain(ctx, node, t, parentWorld, state) {
+  // `t` is the node's own local time (already remapped by any ancestor).
+  // The node's transform and self-geometry evaluate at this local time; only
+  // its descendants are advanced through the node's own timeRemap.
   const transform = evalTransform(node, t);
   const local = nodeMatrix(transform);
   const world = multiply(parentWorld, local);
@@ -119,8 +122,9 @@ function drawNodePlain(ctx, node, t, parentWorld, state) {
 
   ctx.setTransform(ctm.a, ctm.b, ctm.c, ctm.d, ctm.e, ctm.f);
   drawSelf(node, t, ctx);
+  const childT = node.timeRemap ? evalTimeRemap(node.timeRemap, t) : t;
   for (const child of node.children || []) {
-    drawNode(ctx, child, t, world, { ...state, alpha });
+    drawNode(ctx, child, childT, world, { ...state, alpha, localT: childT });
   }
   ctx.restore();
 }
@@ -166,7 +170,7 @@ export function renderFrame(project, t, ctx, options = {}) {
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
 
-  const state = { base: identity(), alpha: 1, createCanvas: options.createCanvas };
+  const state = { base: identity(), alpha: 1, createCanvas: options.createCanvas, localT: t };
   for (const layer of project.layers || []) {
     drawNode(ctx, layer, t, identity(), state);
   }
@@ -175,15 +179,15 @@ export function renderFrame(project, t, ctx, options = {}) {
 // Render one subtree into a cropped transparent canvas (bake rasterizer).
 // `crop` is {x,y,w,h} in root/canvas coordinates.
 export function renderSubtree(project, nodeId, t, canvas, crop, options = {}) {
-  const { rootNode, parentWorld } = evalSubtree(project, nodeId, t);
+  const { rootNode, parentWorld, rootLocalT } = evalSubtree(project, nodeId, t);
   const ctx = canvas.getContext('2d');
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.restore();
   const base = translation(-crop.x, -crop.y);
-  const state = { base, alpha: 1, createCanvas: options.createCanvas };
-  drawNode(ctx, rootNode, t, parentWorld, state);
+  const state = { base, alpha: 1, createCanvas: options.createCanvas, localT: rootLocalT };
+  drawNode(ctx, rootNode, rootLocalT, parentWorld, state);
   return ctx;
 }
 
@@ -219,7 +223,7 @@ export function computeSubtreeCrop(project, nodeId, times, padding = 8) {
         consider(n.cx - n.rx, n.cy - n.ry);
         consider(n.cx + n.rx, n.cy + n.ry);
       } else if (n.shape === 'path') {
-        const geo = rec.geometry || evalNodeGeometry(n, t);
+        const geo = rec.geometry || evalNodeGeometry(n, rec.localT);
         const parsed = parsePathD(geo.d);
         for (const c of parsed.commands) {
           for (let k = 0; k < c.args.length; k += 2) consider(c.args[k], c.args[k + 1]);
